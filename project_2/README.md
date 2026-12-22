@@ -1,4 +1,4 @@
-# KvaultX — Zero-Knowledge Encrypted Password Vault & Security Management System
+# KvaultX — Encrypted Password Vault & Security Management System
 
 #### Video Demo: https://youtu.be/S3XRothPDoY
 #### Live Web Application: https://kvaultx.onrender.com
@@ -8,11 +8,11 @@
 
 ## 1. Overview & Project Description
 
-**KvaultX** is a production-grade, zero-knowledge web-based password manager and security incident management system built to solve one of the most critical challenges in cybersecurity: **credential reuse, weak password storage, and unauthorized account takeovers.**
+**KvaultX** is a web-based password manager and security incident management system using **server-side AES-256-CBC encryption at rest**, built to help users prevent **credential reuse, weak password storage, and unauthorized account takeovers.**
 
-Traditional password managers often rely on centralized server-side encryption or plain database hashing, creating a single point of failure if the database or server logs are breached. KvaultX completely removes this risk by employing a **Zero-Knowledge Architecture**. All sensitive vault items—including website logins, master credentials, card PINs, and secure notes—are encrypted client-side using industry-standard **AES-256-GCM authenticated encryption** before ever leaving the user's browser. 
+KvaultX encrypts stored vault items—including website logins, card PINs, and secure notes—at rest using **server-side AES-256-CBC encryption** with a unique 16-byte random initialization vector (IV) per entry before persistence in MongoDB. *(Note: This is currently server-side encryption at rest, not a client-side zero-knowledge architecture.)*
 
-The server stores strictly encrypted ciphertext blobs and initialization vectors (IVs). Even under direct database exfiltration, law enforcement subpoena, or cloud server compromise, plain-text credentials cannot be decrypted or read by anyone except the account owner holding the Master Password.
+The server stores encrypted ciphertext blobs and IVs managed via a protected server-side `ENCRYPTION_KEY`, while user master passwords are salted and hashed with Bcrypt.
 
 Beyond standard credential storage (Create, Read, Update, Delete), KvaultX implements an innovative **1-Click Security Emergency Incident Response Protocol**. Whenever a user logs in or updates their master credentials, an automated security notification is dispatched to their registered email. If an unauthorized intruder accesses the account from another device, the email contains a direct **"🚨 Report & Block Account Immediately"** action link. Triggering this link instantly freezes the account (`isBlocked: true`) and revokes all active JWT authentication sessions across all devices globally within milliseconds.
 
@@ -26,7 +26,7 @@ KvaultX is implemented as a full-stack JavaScript application built with modern 
 - **Backend:** Node.js, Express.js RESTful API framework.
 - **Database:** MongoDB Cloud Atlas with Mongoose ODM schema modeling.
 - **Authentication & Security:** 
-  - Client-Side Cryptography: AES-256-GCM Web Crypto API.
+  - Vault Cryptography: Server-Side AES-256-CBC (Node.js `crypto`) with unique per-entry IVs.
   - Password Hashing: Bcrypt with 10 salt rounds.
   - Multi-Factor Authentication (MFA): Email OTPs (10-min expiry), TOTP Authenticator Apps (Google/Authy), and FIDO2/WebAuthn hardware passkeys (Windows Hello / Touch ID).
   - Session Management: Signed JWT Access Tokens (15-min lifespan) & Refresh Tokens (7-day lifespan).
@@ -57,15 +57,15 @@ The project repository is structured logically into distinct backend controller 
   - **Vault Tab:** Renders the encrypted credential vault table, search filtering, "Fix with AI" 32-character password generator, and credential add/edit/delete modals.
 - **`js/dashboard.js`**: Main client-side logic driving the dashboard UI. Computes vault health breakdown metrics, draws the interactive Canvas Donut Chart, handles tab switching, and executes client-side AES-256 decryption.
 - **`pages/report-login.html`**: Dedicated incident response web page. Parses tokenized URL parameters from emergency security email links, communicates with backend `/report-block` endpoints, and displays instant account freeze confirmation feedback to users.
-- **`pages/privacy.html` & `pages/terms.html`**: Production-grade SaaS legal portals detailing Zero-Knowledge encryption guarantees, data privacy standards, and security incident procedures.
+- **`pages/privacy.html` & `pages/terms.html`**: Production-grade SaaS legal portals detailing server-side AES-256-CBC encryption, data privacy standards, and security incident procedures.
 - **`sitemap.xml` & `robots.txt`**: Standard search engine optimization files configured for Google Search Console indexing.
 
 ---
 
 ## 4. Key Engineering & Design Decisions
 
-### A. Zero-Knowledge Cryptography over Server-Side Encryption
-During architectural planning, I evaluated whether encryption should occur on the backend server or the client browser. Choosing client-side Web Crypto API (AES-256-GCM) ensures that even if an attacker gains full root access to the database or backend server logs, they cannot decrypt user passwords because the secret decryption key never leaves the client's memory.
+### A. Server-Side AES-256-CBC Encryption at Rest
+KVaultX currently performs AES-256-CBC encryption and decryption on the application server (`backend/utils/encryption.js`) using a server-managed `ENCRYPTION_KEY` and a unique 16-byte random IV per vault item. This protects stored credentials at rest in MongoDB while preserving backward compatibility, though it is not a client-side zero-knowledge architecture.
 
 ### B. Dual-Transport HTTPS Email Pipeline (Port 443)
 Cloud hosting platforms (such as Render) restrict raw outbound SMTP traffic on standard email ports (25, 465, 587) to prevent spam. To resolve this without sacrificing email reliability, I designed a multi-transport email dispatcher in `authController.js`. It routes verification OTPs and security alerts over HTTPS (Port 443) via a custom Google Apps Script webhook and Brevo HTTP API, achieving 100% inbox delivery without triggering DMARC or spam filters.

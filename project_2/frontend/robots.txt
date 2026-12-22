@@ -1,4 +1,17 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /dashboard.html
+Disallow: /pages/dashboard.html
+Disallow: /profile.html
+Disallow: /pages/profile.html
+Disallow: /settings.html
+Disallow: /pages/settings.html
+Disallow: /add-password.html
+Disallow: /pages/add-password.html
+Disallow: /report-login.html
+Disallow: /pages/report-login.html
+Disallow: /owner-analytics
+Disallow: /pages/owner-analytics.html
 
 Sitemap: https://kvaultx.onrender.com/sitemap.xml

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Owner Analytics Dashboard | KVaultX</title>
+    <link rel="stylesheet" href="/css/landing.css">
+    <link rel="stylesheet" href="/css/tools.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav-inner">
+            <a href="/" class="brand-link">
+                <img src="/assets/logo.png" alt="KVaultX Logo">
+                <span class="brand-name">KVaultX Owner Analytics</span>
+            </a>
+            <div class="nav-actions">
+                <a href="/dashboard.html" class="btn btn-secondary">Back to Vault</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="padding-top: 36px; padding-bottom: 64px;">
+        <div id="ownerAuthError" class="privacy-callout" style="display:none; border-color: rgba(244,63,94,0.45); background: rgba(244,63,94,0.08); color: #fda4af;"></div>
+
+        <div id="ownerAnalyticsContent" style="display:none;">
+            <section class="cards-grid" style="margin-bottom: 24px;">
+                <article class="glass-card">
+                    <div class="section-eyebrow">Page Views</div>
+                    <h2 id="metricViews" style="font-size: 2rem;">0</h2>
+                </article>
+                <article class="glass-card">
+                    <div class="section-eyebrow">Unique Visitors</div>
+                    <h2 id="metricUnique" style="font-size: 2rem;">0</h2>
+                </article>
+                <article class="glass-card">
+                    <div class="section-eyebrow">Returning Visitors</div>
+                    <h2 id="metricReturning" style="font-size: 2rem;">0</h2>
+                </article>
+                <article class="glass-card">
+                    <div class="section-eyebrow">Signup Visits</div>
+                    <h2 id="metricSignupVisits" style="font-size: 2rem;">0</h2>
+                </article>
+                <article class="glass-card">
+                    <div class="section-eyebrow">Registrations</div>
+                    <h2 id="metricConversions" style="font-size: 2rem;">0</h2>
+                </article>
+                <article class="glass-card">
+                    <div class="section-eyebrow">Conversion Rate</div>
+                    <h2 id="metricConvRate" style="font-size: 2rem;">0%</h2>
+                </article>
+            </section>
+
+            <section class="cards-grid-2" style="margin-bottom: 24px;">
+                <article class="tool-card">
+                    <h2 style="font-size: 1.2rem; margin-bottom: 12px;">Most Visited Public Pages</h2>
+                    <ul id="topPagesList" style="padding-left: 18px; color: var(--text-secondary);"></ul>
+                </article>
+                <article class="tool-card">
+                    <h2 style="font-size: 1.2rem; margin-bottom: 12px;">Most Popular Tools</h2>
+                    <ul id="popularToolsList" style="padding-left: 18px; color: var(--text-secondary);"></ul>
+                </article>
+            </section>
+
+            <section class="cards-grid-2" style="margin-bottom: 24px;">
+                <article class="tool-card">
+                    <h2 style="font-size: 1.2rem; margin-bottom: 12px;">Daily Trend (Last 7 Days)</h2>
+                    <ul id="dailyTrendList" style="padding-left: 18px; color: var(--text-secondary);"></ul>
+                </article>
+                <article class="tool-card">
+                    <h2 style="font-size: 1.2rem; margin-bottom: 12px;">Weekly Trend (Last 4 Weeks)</h2>
+                    <ul id="weeklyTrendList" style="padding-left: 18px; color: var(--text-secondary);"></ul>
+                </article>
+            </section>
+
+            <section class="tool-card">
+                <h2 style="font-size: 1.2rem; margin-bottom: 12px;">Recent User Feedback</h2>
+                <div id="feedbackItemsList" style="display: flex; flex-direction: column; gap: 12px;"></div>
+            </section>
+        </div>
+    </main>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/owner-analytics.js"></script>
+</body>
+</html>

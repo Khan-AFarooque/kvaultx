@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Breach Checker (k-Anonymity) | KVaultX</title>
+    <meta name="description" content="Free password breach checker powered by Have I Been Pwned k-anonymity. Only a 5-character SHA-1 prefix is sent; your password never leaves your browser.">
+    <link rel="canonical" href="https://kvaultx.onrender.com/data-breach-checker">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="KVaultX">
+    <meta property="og:title" content="Password Breach Checker | KVaultX">
+    <meta property="og:description" content="Check if a password appeared in known data breaches safely using k-anonymity (5-char SHA-1 prefix only).">
+    <meta property="og:url" content="https://kvaultx.onrender.com/data-breach-checker">
+    <meta property="og:image" content="https://kvaultx.onrender.com/assets/logo.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Password Breach Checker | KVaultX">
+    <meta name="twitter:description" content="Check passwords against known breaches using k-anonymity without sending your password.">
+    <meta name="twitter:image" content="https://kvaultx.onrender.com/assets/logo.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "KVaultX Data Breach Checker",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Web",
+      "url": "https://kvaultx.onrender.com/data-breach-checker",
+      "description": "k-Anonymity password breach lookup using local SHA-1 hashing and the Have I Been Pwned range API.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+    </script>
+    <link rel="stylesheet" href="/css/landing.css">
+    <link rel="stylesheet" href="/css/tools.css">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+        <div class="container nav-inner">
+            <a href="/" class="brand-link" aria-label="KVaultX Home">
+                <img src="/assets/logo.png" alt="KVaultX Logo">
+                <span class="brand-name">KVaultX</span>
+            </a>
+
+            <nav aria-label="Primary Navigation">
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/password-generator">Password Generator</a></li>
+                    <li><a href="/password-checker">Strength Checker</a></li>
+                    <li><a href="/data-breach-checker" style="color: var(--accent-cyan);">Breach Checker</a></li>
+                    <li><a href="/demo">Live Demo</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="/login.html" class="btn btn-ghost">Log In</a>
+                <a href="/signup.html" class="btn btn-primary">Get Started Free</a>
+            </div>
+
+            <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <section class="tool-hero">
+            <div class="container">
+                <span class="section-eyebrow">k-Anonymity Breach Lookup</span>
+                <h1>Data Breach Password Checker</h1>
+                <p>Verify whether a password has appeared in public data breaches using the Have I Been Pwned Pwned Passwords API—without ever transmitting your password.</p>
+            </div>
+        </section>
+
+        <section class="container tool-shell">
+            <div class="tool-card">
+                <form id="breachForm">
+                    <label for="breachInput" style="display:block; font-weight:600; margin-bottom:10px;">Enter a password to check safely</label>
+                    <div class="output-box">
+                        <input id="breachInput" class="password-display" type="password" autocomplete="off" spellcheck="false" placeholder="Password is hashed locally before lookup...">
+                        <div class="output-actions">
+                            <button id="toggleBreachVisBtn" type="button" class="btn-icon">Show</button>
+                            <button id="breachSubmitBtn" type="submit" class="btn btn-primary">Check Breaches</button>
+                        </div>
+                    </div>
+                </form>
+
+                <div id="breachResult" class="privacy-callout" style="display:none; margin-top: 18px;" role="status" aria-live="polite"></div>
+
+                <div class="privacy-callout">
+                    <strong>How k-Anonymity Protects Your Privacy:</strong> Your browser computes a local SHA-1 hash via the Web Crypto API and sends <strong>only the first 5 hex characters</strong> to <code>api.pwnedpasswords.com</code> with padding enabled. Your full hash and plaintext password never leave your device, and the input is cleared immediately after checking. Note: Zero matches in this dataset do not guarantee a password is strong or safe from private/unindexed breaches.
+                </div>
+
+                <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px;">
+                    <a href="/password-checker" class="btn btn-secondary">Analyze Password Strength →</a>
+                    <a href="/password-generator" class="btn btn-secondary">Generate a Replacement Password →</a>
+                </div>
+            </div>
+
+            <div class="cta-card">
+                <div>
+                    <h2 style="font-size: 1.35rem; margin-bottom: 4px;">Stop reusing breached passwords across accounts.</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem;">Use KVaultX to store unique credentials per site with AES-256-CBC encryption, MFA, and 1-click emergency account lockdown.</p>
+                </div>
+                <a href="/signup.html" class="btn btn-primary">Create Free Account</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-bottom" style="border-top: none; padding-top: 0;">
+            <span>&copy; 2026 KVaultX. All rights reserved.</span>
+            <div style="display: flex; gap: 18px;">
+                <a href="/">Home</a>
+                <a href="/pages/privacy.html">Privacy Policy</a>
+                <a href="/pages/terms.html">Terms</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/landing.js"></script>
+    <script src="/js/tools-breach.js"></script>
+    <script src="/js/analytics.js"></script>
+</body>
+</html>

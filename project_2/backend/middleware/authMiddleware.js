@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/user");
+const Session = require("../models/Session");
 
 const authMiddleware = async (req, res, next) => {
     try {
@@ -11,8 +12,19 @@ const authMiddleware = async (req, res, next) => {
         }
         
         try {
-            const secret = process.env.JWT_SECRET || "kvaultx_secret_jwt_key_2026_super_secure";
+            const secret = process.env.JWT_SECRET;
+            if (!secret) {
+                return res.status(500).json({ message: "Server authentication configuration error" });
+            }
             const decoded = jwt.verify(token, secret);
+
+            // Validate session is active and not revoked
+            if (decoded.sessionId) {
+                const session = await Session.findById(decoded.sessionId).select("isValid user");
+                if (!session || !session.isValid || String(session.user) !== String(decoded.id)) {
+                    return res.status(401).json({ message: "Session has been revoked or expired", code: "SESSION_REVOKED" });
+                }
+            }
             
             // Check if the user still exists
             const user = await User.findById(decoded.id).select("-password");

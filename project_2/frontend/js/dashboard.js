@@ -63,7 +63,7 @@ window.switchAuthModalTab = function(tab) {
         if (signupTabBtn) signupTabBtn.classList.add("active");
         if (loginPanel) loginPanel.classList.add("hidden");
         if (signupPanel) signupPanel.classList.remove("hidden");
-        if (subtitle) subtitle.textContent = "Create a zero-knowledge encrypted vault in seconds.";
+        if (subtitle) subtitle.textContent = "Create an AES-256-CBC encrypted vault in seconds.";
     } else {
         if (loginTabBtn) loginTabBtn.classList.add("active");
         if (signupTabBtn) signupTabBtn.classList.remove("active");
@@ -360,7 +360,7 @@ function updateUserNavHeader() {
     if (window.isUserLoggedIn()) {
         const user = JSON.parse(localStorage.getItem("user") || "{}");
         const name = user.name ? user.name.split(" ")[0] : "Account";
-        userMenuBtn.innerHTML = `<span>👤</span> ${name} ▾`;
+        userMenuBtn.textContent = `👤 ${name} ▾`;
         userMenuBtn.onclick = (e) => toggleUserMenu(e);
     } else {
         userMenuBtn.innerHTML = `<span>🔐</span> Sign In`;
@@ -483,10 +483,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!window.isUserLoggedIn()) {
             passwordCardsContainer.innerHTML = `
-                <div style="text-align: center; padding: 48px 20px; color: #a6bba8;">
-                    <div style="font-size: 36px; margin-bottom: 12px; opacity: 0.85;">🔒</div>
-                    <h4 style="font-size: 16px; font-weight: 700; color: #ffffff; margin: 0 0 6px;">No passwords in vault yet</h4>
-                    <p style="font-size: 13px; color: #a6bba8; margin: 0; max-width: 400px; margin: 0 auto;">Click <strong>+ Add</strong> above to store your first zero-knowledge encrypted credential.</p>
+                <div style="text-align: center; padding: 36px 20px; color: #a6bba8; max-width: 560px; margin: 0 auto;">
+                    <div style="font-size: 36px; margin-bottom: 10px; opacity: 0.9;">🔐</div>
+                    <h4 style="font-size: 18px; font-weight: 700; color: #ffffff; margin: 0 0 8px;">Welcome to Your KVaultX Vault</h4>
+                    <p style="font-size: 13.5px; color: #a6bba8; margin: 0 0 18px; line-height: 1.55;">
+                        Your vault is currently empty. Click <strong>+ Add</strong> above to store your first AES-256-CBC encrypted credential.
+                    </p>
+                    <div style="text-align: left; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px 16px; font-size: 13px; color: #cbd5e1; display: flex; flex-direction: column; gap: 6px;">
+                        <div>• <strong>Strong Passwords:</strong> Use 14+ random characters with mixed symbols for every site.</div>
+                        <div>• <strong>Enable MFA / Passkeys:</strong> Visit Settings to turn on TOTP Authenticator or WebAuthn passkeys.</div>
+                        <div>• <strong>Emergency Lockdown:</strong> Keep login alerts enabled so you can freeze all sessions in 1 click.</div>
+                    </div>
+                    <p style="font-size: 12.5px; margin-top: 14px;">
+                        Have suggestions? <a href="/feedback" style="color: #00d2ff; text-decoration: underline;">Share optional feedback</a>
+                    </p>
                 </div>
             `;
             const banner = document.querySelector("#aiVaultAuditBanner");
@@ -533,106 +543,32 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (currentVaultViewMode === "list") {
-                // COMPACT LIST TABLE VIEW (Saves 80% vertical space!)
-                let tableHtml = `
-                    <div style="overflow-x: auto; background: rgba(11, 22, 19, 0.7); border: 1px solid rgba(22, 48, 42, 0.5); border-radius: 14px; padding: 10px;">
-                        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px; color: #ffffff;">
-                            <thead>
-                                <tr style="border-bottom: 1px solid rgba(22, 48, 42, 0.6); color: #a6bba8; font-size: 12px; text-transform: uppercase;">
-                                    <th style="padding: 10px;">Title & Category</th>
-                                    <th style="padding: 10px;">Username</th>
-                                    <th style="padding: 10px;">Password</th>
-                                    <th style="padding: 10px;">AI Security Badge</th>
-                                    <th style="padding: 10px; text-align: right;">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                `;
-
-                tableHtml += items.map(item => {
-                    const favStar = item.isFavorite ? "★" : "☆";
-                    const favClass = item.isFavorite ? "btn-card-star starred" : "btn-card-star";
-                    const favTitle = item.isFavorite ? "Bookmarked as Favorite" : "Bookmark as Favorite";
-                    const catColor = getCategoryColor(item.category);
-                    const st = calcPasswordStrength(item.password);
-
-                    const aiBadge = st.isWeak
-                        ? `<button onclick="openAiFixModal('${item.id}', '${escapeHtml(item.title)}', '${escapeHtml(item.password)}')" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4); padding: 4px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; margin-top:0; width:auto;">⚠️ Weak — ✨ Fix with AI</button>`
-                        : `<span style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 4px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 700;">✅ Strong (AES-256)</span>`;
-
-                    return `
-                        <tr style="border-bottom: 1px solid rgba(22, 48, 42, 0.3);">
-                            <td style="padding: 12px 10px; font-weight: 600;">
-                                ${escapeHtml(item.title)}
-                                <span style="font-size: 10.5px; background: ${catColor}; color: white; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">${escapeHtml(item.category)}</span>
-                            </td>
-                            <td style="padding: 12px 10px; color: #a6bba8;">${escapeHtml(item.username || "-")}</td>
-                            <td style="padding: 12px 10px;">
-                                <div style="display: flex; align-items: center; gap: 6px;">
-                                    <input type="password" class="card-pwd-field" value="${escapeHtml(item.password)}" readonly style="margin:0; padding:4px; font-family:monospace; background:transparent; border:none; color:inherit; width:100px; font-size:13px; font-weight:bold;">
-                                    <button onclick="toggleCardPassword(this)" style="background: rgba(255,255,255,0.1); border:none; color:#a6bba8; padding:3px 6px; font-size:10px; border-radius:4px; margin-top:0; width:auto; cursor:pointer;">Reveal</button>
-                                </div>
-                            </td>
-                            <td style="padding: 12px 10px;">${aiBadge}</td>
-                            <td style="padding: 12px 10px; text-align: right;">
-                                <button onclick="copyVaultPassword('${escapeHtml(item.password)}')" title="Copy Password" style="background: #2980b9; padding: 5px 10px; font-size: 11px; margin-top:0; width:auto; cursor:pointer;">Copy</button>
-                                <button onclick="toggleFavoriteCard('${item.id}', ${Boolean(item.isFavorite)})" class="${favClass}" title="${favTitle}" style="padding: 4px 8px; font-size: 13px; margin-top:0; width:auto; cursor:pointer;">${favStar}</button>
-                                <button onclick="editVaultPassword('${item.id}')" title="Edit" style="background: #f39c12; padding: 5px 10px; font-size: 11px; margin-top:0; width:auto; cursor:pointer;">Edit</button>
-                                <button onclick="deleteVaultPassword('${item.id}')" title="Delete" style="background: #c0392b; padding: 5px 10px; font-size: 11px; margin-top:0; width:auto; cursor:pointer;">Delete</button>
-                            </td>
-                        </tr>
-                    `;
-                }).join("");
-
-                tableHtml += `</tbody></table></div>`;
-                passwordCardsContainer.innerHTML = tableHtml;
-
+                if (window.KVaultXSani && typeof window.KVaultXSani.renderSafeVaultItems === "function") {
+                    window.KVaultXSani.renderSafeVaultItems(passwordCardsContainer, items, true, {
+                        getCategoryColor,
+                        calcPasswordStrength,
+                        onCopy: (pwd) => window.copyVaultPassword(pwd),
+                        onToggleFavorite: (id, fav) => window.toggleFavoriteCard(id, fav),
+                        onEdit: (id) => window.editVaultPassword(id),
+                        onDelete: (id) => window.deleteVaultPassword(id),
+                        onFixAi: (id, title, pwd) => window.openAiFixModal(id, title, pwd),
+                        onToggleReveal: (btn) => window.toggleCardPassword(btn)
+                    });
+                }
             } else {
                 // GRID CARDS VIEW
-                passwordCardsContainer.innerHTML = items.map(item => {
-                    const favStar = item.isFavorite ? "★" : "☆";
-                    const favClass = item.isFavorite ? "btn-card-star starred" : "btn-card-star";
-                    const favTitle = item.isFavorite ? "Bookmarked as Favorite" : "Bookmark as Favorite";
-                    const displayUrl = item.url ? `<p>🌐 URL: <a href="${item.url}" target="_blank" style="color: #ffde59; text-decoration: underline;">${item.url}</a></p>` : "";
-                    const categoryPillColor = getCategoryColor(item.category);
-                    const st = calcPasswordStrength(item.password);
-
-                    const aiBadge = st.isWeak
-                        ? `<button onclick="openAiFixModal('${item.id}', '${escapeHtml(item.title)}', '${escapeHtml(item.password)}')" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; cursor: pointer; margin-top:0; width:auto;">⚠️ Weak — ✨ Fix with AI</button>`
-                        : `<span style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700;">✅ Strong (AES-256)</span>`;
-
-                    return `
-                        <div class="password-card" data-id="${item.id}">
-                            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-                                <span class="card-title" style="font-weight: 700;">${escapeHtml(item.title)}</span>
-                                <div style="display: flex; align-items: center; gap: 6px;">
-                                    ${aiBadge}
-                                    <span class="card-category" style="background: ${categoryPillColor}; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px;">${escapeHtml(item.category)}</span>
-                                </div>
-                            </div>
-                            <div class="card-body">
-                                ${item.username ? `<p>👤 User: <strong>${escapeHtml(item.username)}</strong></p>` : ""}
-                                
-                                <div style="display: flex; align-items: center; gap: 10px; margin: 4px 0;">
-                                    <span style="font-size: 13px;">🔑 Password:</span>
-                                    <input type="password" class="card-pwd-field" value="${escapeHtml(item.password)}" readonly style="margin: 0; padding: 6px; font-family: monospace; font-size: 14px; background: transparent; border: none; color: inherit; width: 150px; font-weight: bold;">
-                                    <button class="btn-reveal-pwd" onclick="toggleCardPassword(this)" style="width: auto; margin-top: 0; padding: 4px 8px; font-size: 11px; background: #555;">Reveal</button>
-                                </div>
-                                
-                                ${displayUrl}
-                                ${item.notes ? `<p>📝 Notes: <span style="font-style: italic; opacity: 0.9;">${escapeHtml(item.notes)}</span></p>` : ""}
-                                ${item.expiryDate ? `<p style="color: #e74c3c;">⏰ Expires: ${new Date(item.expiryDate).toLocaleDateString()}</p>` : ""}
-                            </div>
-                            <div class="card-actions">
-                                <button onclick="copyVaultPassword('${escapeHtml(item.password)}')" style="background: #2980b9;">Copy</button>
-                                <button onclick="toggleFavoriteCard('${item.id}', ${Boolean(item.isFavorite)})" class="${favClass}" title="${favTitle}">${favStar}</button>
-                                <button onclick="editVaultPassword('${item.id}')" style="background: #f39c12;">Edit</button>
-                                <button onclick="deleteVaultPassword('${item.id}')" style="background: #c0392b;">Delete</button>
-                                <button onclick="openAiFixModal('${item.id}', '${escapeHtml(item.title)}', '${escapeHtml(item.password)}')" style="background: #8e44ad; font-weight: bold;">✨ Fix with AI</button>
-                            </div>
-                        </div>
-                    `;
-                }).join("");
+                if (window.KVaultXSani && typeof window.KVaultXSani.renderSafeVaultItems === "function") {
+                    window.KVaultXSani.renderSafeVaultItems(passwordCardsContainer, items, false, {
+                        getCategoryColor,
+                        calcPasswordStrength,
+                        onCopy: (pwd) => window.copyVaultPassword(pwd),
+                        onToggleFavorite: (id, fav) => window.toggleFavoriteCard(id, fav),
+                        onEdit: (id) => window.editVaultPassword(id),
+                        onDelete: (id) => window.deleteVaultPassword(id),
+                        onFixAi: (id, title, pwd) => window.openAiFixModal(id, title, pwd),
+                        onToggleReveal: (btn) => window.toggleCardPassword(btn)
+                    });
+                }
             }
 
         } catch (error) {
@@ -725,7 +661,7 @@ document.addEventListener("DOMContentLoaded", () => {
         body.innerHTML = `
             <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 10px; padding: 14px; margin-bottom: 16px;">
                 <div style="font-size: 14px; font-weight: 700; color: #ef4444; margin-bottom: 4px;">⚠️ Vulnerability Found: ${escapeHtml(title)}</div>
-                <div style="font-size: 12.5px; color: #a6bba8;">Current password (${len} chars) does not meet zero-knowledge high-entropy standards (requires 14+ mixed-case characters with numbers & symbols).</div>
+                <div style="font-size: 12.5px; color: #a6bba8;">Current password (${len} chars) does not meet high-entropy standards (requires 14+ mixed-case characters with numbers & symbols).</div>
             </div>
 
             <div style="background: rgba(0, 210, 255, 0.08); border: 1px solid rgba(0, 210, 255, 0.3); border-radius: 10px; padding: 14px; margin-bottom: 16px;">
@@ -1195,7 +1131,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 <span class="adv-icon">🛡️</span>
                                 <div class="advisory-item-content">
                                     <h4>Vault Protected</h4>
-                                    <p>All saved passwords are strong and unique. Zero-knowledge encryption is active.</p>
+                                    <p>All saved passwords are strong and unique. AES-256-CBC encryption is active.</p>
                                 </div>
                             </div>
                         </div>
@@ -1777,7 +1713,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const note = notes[noteIndex];
         if (!note || !note.content) return alert("Note content not found.");
 
-        const exportBody = `====================================================\nKvaultX Zero-Knowledge Secure Note Export\nNote ID: ${note.id}\nTimestamp: ${note.timestamp || 'N/A'}\n====================================================\n\n${note.content}\n`;
+        const exportBody = `====================================================\nKvaultX Encrypted Secure Note Export\nNote ID: ${note.id}\nTimestamp: ${note.timestamp || 'N/A'}\n====================================================\n\n${note.content}\n`;
         const blob = new Blob([exportBody], { type: "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -2626,7 +2562,7 @@ window.analyzeCredentialSecurity = function(password, item = {}, allItems = []) 
     let status = "Strong";
     let statusColor = "#10b981";
     let statusBadge = "✅ Strong";
-    let recommendation = "Optimal zero-knowledge credential. Compliant with AES-256 standard.";
+    let recommendation = "Strong credential. Compliant with recommended entropy guidelines.";
 
     if (score < 50) {
         status = "Weak";
@@ -2683,7 +2619,7 @@ window.renderVaultSecurityReport = async function() {
     const listContainer = document.getElementById("reportCredentialsListContainer");
     if (!listContainer) return;
 
-    listContainer.innerHTML = `<div style="text-align: center; padding: 40px; color: #a6bba8;">⏳ Generating zero-knowledge security audit report...</div>`;
+    listContainer.innerHTML = `<div style="text-align: center; padding: 40px; color: #a6bba8;">⏳ Generating security audit report...</div>`;
 
     let items = window.currentVaultItems || [];
     if (!items || items.length === 0) {
@@ -2807,8 +2743,13 @@ window.populateVaultReportList = function() {
         const expiryHtml = item.expiryDate
             ? `<span style="font-size: 12px; color: ${new Date(item.expiryDate) < new Date() ? '#ef4444' : '#a6bba8'};">⏰ Expiry: ${new Date(item.expiryDate).toLocaleDateString()}</span>`
             : `<span style="font-size: 12px; color: #64748b;">No expiration set</span>`;
+        const safeUrl = (window.KVaultXSani && typeof window.KVaultXSani.sanitizeSafeUrl === "function")
+            ? window.KVaultXSani.sanitizeSafeUrl(item.url)
+            : "";
         const urlHtml = item.url
-            ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer" style="color: #00d2ff; text-decoration: underline; font-size: 12.5px; word-break: break-all;">${escapeHtml(item.url)}</a>`
+            ? (safeUrl
+                ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: #00d2ff; text-decoration: underline; font-size: 12.5px; word-break: break-all;">${escapeHtml(item.url)}</a>`
+                : `<span style="color: #f87171; font-size: 12px;">Unsafe URL blocked: ${escapeHtml(item.url)}</span>`)
             : `<span style="color: #64748b; font-size: 12px;">No URL specified</span>`;
         const notesHtml = item.notes
             ? `<div style="margin-top: 6px; font-size: 12.5px; color: #cbd5e1; background: rgba(0,0,0,0.25); padding: 8px 12px; border-radius: 6px; border-left: 3px solid #10b981;">📝 <strong>Notes:</strong> ${escapeHtml(item.notes)}</div>`
@@ -2837,7 +2778,7 @@ window.populateVaultReportList = function() {
                         <button type="button" onclick="toggleFavoriteCard('${item.id}', ${Boolean(item.isFavorite)}); setTimeout(() => { if (typeof renderVaultSecurityReport === 'function') renderVaultSecurityReport(); }, 400);" title="${item.isFavorite ? 'Bookmarked as Favorite' : 'Bookmark as Favorite'}" style="background: ${item.isFavorite ? 'rgba(255, 190, 11, 0.2)' : 'rgba(255, 255, 255, 0.08)'}; color: #ffbe0b; border: 1px solid ${item.isFavorite ? 'rgba(255, 190, 11, 0.6)' : 'rgba(255, 190, 11, 0.3)'}; padding: 5px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
                             <span>${item.isFavorite ? '★' : '☆'}</span> ${item.isFavorite ? 'Starred' : 'Bookmark'}
                         </button>
-                        ${audit.status === "Weak" ? `<button onclick="closeVaultSecurityReport(); openAiFixModal('${item.id}', '${escapeHtml(item.title)}', '${escapeHtml(item.password)}')" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4); padding: 5px 12px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer;">✨ AI Fix</button>` : ''}
+                        ${audit.status === "Weak" ? `<button type="button" class="btn-rep-aifix" data-rep-idx="${idx}" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4); padding: 5px 12px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer;">✨ AI Fix</button>` : ''}
                     </div>
                 </div>
 
@@ -2848,7 +2789,7 @@ window.populateVaultReportList = function() {
                         <div style="display: flex; align-items: center; gap: 8px; margin-top: 2px;">
                             <input type="password" id="repPwd_${item.id || idx}" class="card-pwd-field" value="${escapeHtml(item.password || '')}" readonly style="background: transparent; border: none; color: #10b981; font-family: monospace; font-size: 14px; font-weight: 800; width: 140px; padding: 2px 0;">
                             <button type="button" onclick="toggleReportPassword('repPwd_${item.id || idx}', this)" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #a6bba8; padding: 2px 8px; font-size: 11px; border-radius: 4px; cursor: pointer;">Reveal</button>
-                            <button type="button" onclick="copyVaultPassword('${escapeHtml(item.password || '')}')" style="background: rgba(0, 210, 255, 0.15); border: 1px solid rgba(0, 210, 255, 0.3); color: #00d2ff; padding: 2px 8px; font-size: 11px; border-radius: 4px; cursor: pointer;">Copy</button>
+                            <button type="button" class="btn-rep-copy" data-rep-idx="${idx}" style="background: rgba(0, 210, 255, 0.15); border: 1px solid rgba(0, 210, 255, 0.3); color: #00d2ff; padding: 2px 8px; font-size: 11px; border-radius: 4px; cursor: pointer;">Copy</button>
                         </div>
                     </div>
                     <div>
@@ -2887,6 +2828,27 @@ window.populateVaultReportList = function() {
     });
 
     listContainer.innerHTML = html;
+
+    // Bind event listeners safely without inline JS string interpolation
+    listContainer.querySelectorAll(".btn-rep-copy").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const target = filtered[Number(btn.dataset.repIdx)];
+            if (target && typeof window.copyVaultPassword === "function") {
+                window.copyVaultPassword(target.password || "");
+            }
+        });
+    });
+    listContainer.querySelectorAll(".btn-rep-aifix").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const target = filtered[Number(btn.dataset.repIdx)];
+            if (target) {
+                if (typeof window.closeVaultSecurityReport === "function") window.closeVaultSecurityReport();
+                if (typeof window.openAiFixModal === "function") {
+                    window.openAiFixModal(target.id, target.title, target.password);
+                }
+            }
+        });
+    });
 };
 
 window.toggleReportPassword = function(inputId, btn) {

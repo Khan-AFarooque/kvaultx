@@ -1,8 +1,11 @@
 const crypto = require("crypto");
 
-// Ensure we have a secure 32-byte key derived from the environment variable
+// Ensure we have a secure 32-byte key derived from the required environment variable
 const getEncryptionKey = () => {
-    const key = process.env.ENCRYPTION_KEY || "default_secure_vault_super_key_change_me_123456789";
+    const key = process.env.ENCRYPTION_KEY;
+    if (!key || typeof key !== "string" || key.trim().length < 16) {
+        throw new Error("ENCRYPTION_KEY environment variable is missing or invalid.");
+    }
     // Derive a 32-byte key using scrypt
     return crypto.scryptSync(key, "secure_vault_salt", 32);
 };

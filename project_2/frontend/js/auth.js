@@ -127,6 +127,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     return;
                 }
 
+                if (typeof window.kvaultxTrack === "function") {
+                    window.kvaultxTrack("signup_conversion", "/signup.html");
+                }
                 alert("🎉 Account created successfully! Please log in.");
                 window.location.href = "login.html";
             } catch (err) {
@@ -165,6 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     captchaToken 
                 };
                 if (mfaCode) payload.mfaCode = mfaCode;
+                if (window.pendingMfaToken) payload.mfaChallengeToken = window.pendingMfaToken;
 
                 const res = await fetch(`${API_AUTH_URL}/login`, {
                     method: "POST",
@@ -181,6 +185,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 if (data.mfaRequired) {
+                    if (data.mfaChallengeToken) {
+                        window.pendingMfaToken = data.mfaChallengeToken;
+                    }
                     if (data.mfaType === "webauthn_passkey") {
                         const loginModal = document.getElementById("loginQrModal");
                         if (loginModal) {
@@ -329,8 +336,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
 let isPasskeyPromptActive = false;
 
+function _bufToB64Url(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let bin = "";
+    for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function _b64UrlToBuf(b64url) {
+    const pad = "=".repeat((4 - (b64url.length % 4)) % 4);
+    const b64 = (b64url + pad).replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+}
+
 /**
- * Handle Login via Passkey or Native Device Biometrics
+ * Handle Login via Server-Verified WebAuthn Passkey Assertion
  */
 async function loginWithPasskey() {
     if (isPasskeyPromptActive) {
@@ -343,48 +366,84 @@ async function loginWithPasskey() {
         const emailInput = document.querySelector("#loginEmail");
         const email = emailInput ? emailInput.value.trim() : "";
 
-        if (!window.PublicKeyCredential || typeof navigator.credentials.get !== "function") {
-            return alert("Passkey authentication is not supported by your current browser.");
+        if (!email) {
+            alert("Please enter your email address first to sign in with your Passkey.");
+            return;
         }
 
-        const challenge = new Uint8Array(32);
-        window.crypto.getRandomValues(challenge);
+        if (!window.PublicKeyCredential || typeof navigator.credentials.get !== "function") {
+            alert("Passkey authentication is not supported by your current browser.");
+            return;
+        }
+
+        // 1. Request server-generated single-use WebAuthn challenge
+        const chalRes = await fetch(`${API_AUTH_URL}/webauthn/login-challenge`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ email })
+        });
+        const chalData = await chalRes.json();
+        if (!chalRes.ok || !chalData.options || !chalData.challengeToken) {
+            alert(chalData.message || "Unable to start Passkey authentication.");
+            return;
+        }
 
         const publicKeyOptions = {
-            challenge: challenge,
-            rpId: window.location.hostname || "localhost",
-            userVerification: "preferred",
-            timeout: 60000
+            ...chalData.options,
+            challenge: _b64UrlToBuf(chalData.options.challenge),
+            allowCredentials: (chalData.options.allowCredentials || []).map((c) => ({
+                ...c,
+                id: _b64UrlToBuf(c.id)
+            }))
         };
 
+        // 2. Prompt user authenticator for cryptographic assertion
         const credential = await navigator.credentials.get({ publicKey: publicKeyOptions });
-
-        if (credential) {
-            try {
-                const sessRes = await fetch(`${API_AUTH_URL}/passkey-session`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    credentials: "include",
-                    body: JSON.stringify({ email })
-                });
-
-                if (sessRes.ok) {
-                    const data = await sessRes.json();
-                    localStorage.setItem("accessToken", data.accessToken);
-                    localStorage.setItem("refreshToken", data.refreshToken);
-                    localStorage.setItem("user", JSON.stringify(data.user));
-                }
-            } catch (e) {
-                console.error("passkey-session error:", e);
-            }
-
-            alert("🔑 Device Security / Passkey Verified! Redirecting to Dashboard...");
-            window.location.href = "dashboard.html";
+        if (!credential) {
+            alert("Passkey authentication was cancelled.");
+            return;
         }
+
+        const assertionResponse = {
+            id: credential.id,
+            rawId: _bufToB64Url(credential.rawId),
+            type: credential.type,
+            response: {
+                authenticatorData: _bufToB64Url(credential.response.authenticatorData),
+                clientDataJSON: _bufToB64Url(credential.response.clientDataJSON),
+                signature: _bufToB64Url(credential.response.signature),
+                userHandle: credential.response.userHandle ? _bufToB64Url(credential.response.userHandle) : null
+            }
+        };
+
+        // 3. Verify assertion server-side before issuing any session
+        const verifyRes = await fetch(`${API_AUTH_URL}/webauthn/login-verify`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+                assertionResponse,
+                challengeToken: chalData.challengeToken
+            })
+        });
+
+        const verifyData = await verifyRes.json();
+        if (!verifyRes.ok || !verifyData.accessToken) {
+            alert(verifyData.message || "Passkey verification failed. Access denied.");
+            return;
+        }
+
+        localStorage.setItem("accessToken", verifyData.accessToken);
+        localStorage.setItem("refreshToken", verifyData.refreshToken || "");
+        localStorage.setItem("user", JSON.stringify(verifyData.user || {}));
+
+        alert("🔑 Passkey Verified! Redirecting to Dashboard...");
+        window.location.href = "dashboard.html";
     } catch (err) {
-        console.log("Passkey prompt finished/cancelled:", err);
-        if (err.name !== "NotAllowedError" && err.name !== "InvalidStateError" && !err.message.includes("pending")) {
-            alert("Device Security Passkey prompt: " + err.message);
+        console.error("Passkey authentication error:", err);
+        if (err.name !== "NotAllowedError" && err.name !== "InvalidStateError") {
+            alert("Passkey authentication failed: " + (err.message || "Unknown error"));
         }
     } finally {
         isPasskeyPromptActive = false;

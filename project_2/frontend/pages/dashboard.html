@@ -12,7 +12,7 @@
     <!-- Scrolling Marquee Security Banner -->
     <div class="top-banner">
         <marquee behavior="scroll" direction="left" scrollamount="6">
-            🔐 Keep your passwords & private notes secure with zero-knowledge encryption — KvaultX &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🔐 Keep your passwords & private notes secure with zero-knowledge encryption — KvaultX
+            🔐 Keep your passwords & private notes secure with AES-256-CBC encryption — KvaultX &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🔐 Keep your passwords & private notes secure with AES-256-CBC encryption — KvaultX
         </marquee>
     </div>
 
@@ -445,7 +445,7 @@
                             <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); display: flex; align-items: center; justify-content: center; font-size: 24px;">🛡️</div>
                             <div>
                                 <h3 style="margin: 0; font-size: 19px; font-weight: 700; color: #ffffff;">Vault Security Health</h3>
-                                <p style="margin: 3px 0 0; font-size: 13px; color: #94a3b8;">Real-time status of your saved passwords and zero-knowledge encryption.</p>
+                                <p style="margin: 3px 0 0; font-size: 13px; color: #94a3b8;">Real-time status of your saved passwords and AES-256-CBC encryption.</p>
                             </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 12px;">
@@ -657,7 +657,7 @@
                 </div>
                 <div class="telemetry-item-row">
                     <span class="telemetry-label">Encryption Cipher</span>
-                    <strong class="telemetry-val" style="color: #00d2ff;">AES-256-GCM (Zero-Knowledge)</strong>
+                    <strong class="telemetry-val" style="color: #00d2ff;">AES-256-CBC (Encrypted at Rest)</strong>
                 </div>
                 <div class="telemetry-item-row">
                     <span class="telemetry-label">Key Derivation</span>
@@ -909,14 +909,14 @@
                     </div>
                     <div>
                         <div style="display: flex; align-items: center; gap: 8px;">
-                            <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: #10b981; background: rgba(16, 185, 129, 0.12); padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(16, 185, 129, 0.3);">CONFIDENTIAL &amp; ZERO-KNOWLEDGE</span>
+                            <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: #10b981; background: rgba(16, 185, 129, 0.12); padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(16, 185, 129, 0.3);">CONFIDENTIAL &amp; ENCRYPTED</span>
                             <span id="reportAuditRef" style="font-size: 11px; color: #a6bba8; font-family: monospace;">REF-KVX-2026-AUDIT</span>
                         </div>
                         <h2 style="margin: 4px 0 0; font-size: 22px; font-weight: 800; color: #ffffff; letter-spacing: -0.3px;">
                             Vault Asset &amp; Cryptographic Security Audit Report
                         </h2>
                         <p style="margin: 3px 0 0; font-size: 12.5px; color: #a6bba8;">
-                            Official zero-knowledge cryptographic ledger and vulnerability analysis evaluated against NIST SP 800-63B standards.
+                            Vault cryptographic health ledger and vulnerability analysis evaluated against NIST SP 800-63B guidelines.
                         </p>
                     </div>
                 </div>
@@ -939,7 +939,7 @@
                 <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: center;">
                     <span style="color: #a6bba8;">Vault Target: <strong id="reportOwnerName" style="color: #ffffff;">Account User</strong></span>
                     <span style="color: #a6bba8;">Audit Date: <strong id="reportGeneratedDate" style="color: #ffffff;">Today</strong></span>
-                    <span style="color: #a6bba8;">Encryption: <strong style="color: #10b981;">AES-256-GCM Zero-Knowledge</strong></span>
+                    <span style="color: #a6bba8;">Encryption: <strong style="color: #10b981;">AES-256-CBC (Server-Side)</strong></span>
                 </div>
                 <div>
                     <span id="reportSecurityGrade" style="background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.45); padding: 6px 16px; border-radius: 10px; font-weight: 800; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px;">
@@ -1009,6 +1009,7 @@
     <script src="/pages/script.js"></script>
     <script src="../js/utils.js?v=3"></script>
     <script src="../js/password.js?v=3"></script>
+    <script src="/js/xss-sanitizer.js"></script>
     <script src="../js/dashboard.js?v=3"></script>
     <script>
         // Switch tab based on URL query parameter (default to 'analytics' as requested)

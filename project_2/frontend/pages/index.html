@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KVaultX — Encrypted Password Vault &amp; Security Management</title>
+    <meta name="description" content="KVaultX is a secure password manager for personal use with AES-256-CBC encrypted vault storage, MFA, WebAuthn passkeys, and 1-click emergency lockdown.">
+    <link rel="canonical" href="https://kvaultx.onrender.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="KVaultX">
+    <meta property="og:title" content="KVaultX — Your Digital Life. Protected by Design.">
+    <meta property="og:description" content="Protect your logins and private notes with AES-256-CBC encrypted storage, MFA, WebAuthn passkeys, and 1-click emergency lockdown.">
+    <meta property="og:url" content="https://kvaultx.onrender.com/">
+    <meta property="og:image" content="https://kvaultx.onrender.com/assets/logo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="KVaultX — Encrypted Password Vault &amp; Security Management">
+    <meta name="twitter:description" content="Secure password manager with AES-256-CBC encryption, passkeys, and free browser-side password security tools.">
+    <meta name="twitter:image" content="https://kvaultx.onrender.com/assets/logo.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "KVaultX",
+          "applicationCategory": "SecurityApplication",
+          "operatingSystem": "Web",
+          "url": "https://kvaultx.onrender.com/",
+          "description": "Encrypted password vault and security incident management platform with AES-256-CBC storage, TOTP MFA, WebAuthn passkeys, and 1-click emergency lockdown.",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How does KVaultX encrypt my stored passwords?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "KVaultX encrypts stored passwords and notes using AES-256-CBC with a unique 16-byte random initialization vector (IV) per entry before saving them to MongoDB. Account master passwords are hashed separately with Bcrypt."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What happens if someone logs into my account without permission?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Login alert emails include a 1-click Report and Block Account link that marks the account as blocked and deletes all active refresh sessions across every device immediately."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Do I need an account to use the Password Generator or Strength Checker?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Our public password security tools and Interactive Demo are free to use without registration, and the Strength Checker runs 100% inside your browser."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Which Multi-Factor Authentication methods are supported?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "KVaultX supports TOTP authenticator apps, Email OTP verification, and FIDO2/WebAuthn passkeys."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+    <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+        <div class="container nav-inner">
+            <a href="/" class="brand-link" aria-label="KVaultX Home">
+                <img src="/assets/logo.png" alt="KVaultX Logo">
+                <span class="brand-name">KVaultX</span>
+            </a>
+
+            <nav aria-label="Primary Navigation">
+                <ul class="nav-links">
+                    <li><a href="#security">Security</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                    <li><a href="#tools">Free Tools</a></li>
+                    <li><a href="#faq">FAQ</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="/login.html" class="btn btn-ghost">Log In</a>
+                <a href="/signup.html" class="btn btn-primary">Get Started Free</a>
+            </div>
+
+            <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <!-- 1. HERO SECTION -->
+        <section class="hero">
+            <div class="container hero-grid">
+                <div>
+                    <div class="hero-badge">
+                        <span>🛡️</span>
+                        <span>AES-256 Vault Encryption • Passkeys • 1-Click Lockdown</span>
+                    </div>
+                    <h1>Your Digital Life. Protected by Design.</h1>
+                    <p class="hero-subtitle">
+                        KVaultX is a modern password vault and security incident response platform. Store credentials and private notes encrypted with AES-256-CBC, lock down access with TOTP MFA and FIDO2 passkeys, and freeze compromised sessions in one click.
+                    </p>
+                    <div class="hero-ctas">
+                        <a href="/signup.html" class="btn btn-primary btn-lg">Get Started Free</a>
+                        <a href="#features" class="btn btn-secondary btn-lg">Explore Features</a>
+                        <a href="/demo" class="btn btn-secondary btn-lg">Try Interactive Demo</a>
+                    </div>
+                    <div class="hero-trust-row">
+                        <div class="hero-trust-item">✅ <strong>AES-256-CBC</strong> Encrypted Vault</div>
+                        <div class="hero-trust-item">🔑 <strong>WebAuthn</strong> Passkey Login</div>
+                        <div class="hero-trust-item">🚨 <strong>1-Click</strong> Session Revocation</div>
+                    </div>
+                </div>
+
+                <aside class="hero-preview-card" aria-label="KVaultX Vault Preview">
+                    <div class="preview-header">
+                        <div class="preview-dots" aria-hidden="true">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <span class="preview-status">Vault Protected • MFA Active</span>
+                    </div>
+                    <div class="vault-sample-list">
+                        <div class="vault-sample-row">
+                            <div class="vault-sample-left">
+                                <div class="vault-icon">🌐</div>
+                                <div>
+                                    <div class="vault-sample-title">GitHub Developer Account</div>
+                                    <div class="vault-sample-sub">AES-256-CBC • Unique IV stored</div>
+                                </div>
+                            </div>
+                            <span class="vault-badge badge-strong">Strong</span>
+                        </div>
+                        <div class="vault-sample-row">
+                            <div class="vault-sample-left">
+                                <div class="vault-icon">💳</div>
+                                <div>
+                                    <div class="vault-sample-title">Cloud Billing Console</div>
+                                    <div class="vault-sample-sub">Protected with Passkey + TOTP</div>
+                                </div>
+                            </div>
+                            <span class="vault-badge badge-mfa">MFA Ready</span>
+                        </div>
+                        <div class="vault-sample-row">
+                            <div class="vault-sample-left">
+                                <div class="vault-icon">📝</div>
+                                <div>
+                                    <div class="vault-sample-title">Recovery Backup Notes</div>
+                                    <div class="vault-sample-sub">Encrypted note storage</div>
+                                </div>
+                            </div>
+                            <span class="vault-badge badge-strong">Encrypted</span>
+                        </div>
+                    </div>
+                    <div class="preview-footer">
+                        <span>Emergency Incident Protocol Ready</span>
+                        <a href="/demo" style="color: var(--accent-cyan); font-weight: 600;">Open Demo →</a>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- 2. SECURITY ARCHITECTURE -->
+        <section id="security" class="section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-eyebrow">Security Architecture</span>
+                    <h2>Defense in Depth at Every Layer</h2>
+                    <p>Built with transparent, verifiable security controls—from password hashing and encrypted vault storage to active session revocation.</p>
+                </div>
+
+                <div class="cards-grid">
+                    <article class="glass-card reveal">
+                        <div class="card-icon">🔐</div>
+                        <h3>AES-256-CBC Vault Encryption</h3>
+                        <p>Vault passwords and private notes are encrypted with AES-256-CBC using a unique 16-byte random initialization vector (IV) per item before persistence in MongoDB.</p>
+                    </article>
+                    <article class="glass-card reveal">
+                        <div class="card-icon">🧱</div>
+                        <h3>Bcrypt Master Password Hashing</h3>
+                        <p>User account passwords are never stored in plaintext. They are salted and hashed with Bcrypt before being written to the database.</p>
+                    </article>
+                    <article class="glass-card reveal">
+                        <div class="card-icon">🪪</div>
+                        <h3>MFA &amp; FIDO2 Passkeys</h3>
+                        <p>Strengthen sign-in with Time-Based One-Time Passwords (TOTP), Email OTP verification, and hardware-backed WebAuthn passkeys (Windows Hello / Touch ID).</p>
+                    </article>
+                    <article class="glass-card reveal">
+                        <div class="card-icon">🔄</div>
+                        <h3>Scoped JWT Session Management</h3>
+                        <p>Short-lived JWT access tokens paired with tracked refresh sessions let you inspect active devices, IP addresses, and revoke individual sessions anytime.</p>
+                    </article>
+                    <article class="glass-card reveal">
+                        <div class="card-icon">🚨</div>
+                        <h3>1-Click Emergency Lockdown</h3>
+                        <p>Suspicious login alert? Triggering the emergency report link flags the account as blocked and deletes all active sessions globally in real time.</p>
+                    </article>
+                    <article class="glass-card reveal">
+                        <div class="card-icon">📋</div>
+                        <h3>Auto-Clearing Clipboard</h3>
+                        <p>Copying a credential from your vault automatically schedules a clipboard clear timer to reduce accidental paste exposure on shared devices.</p>
+                    </article>
+                </div>
+
+                <div class="transparency-note reveal">
+                    <span>ℹ️</span>
+                    <div>
+                        <strong>Architecture Transparency:</strong> KVaultX currently performs AES-256-CBC vault encryption and decryption on the application server over HTTPS with authenticated sessions, rather than client-side zero-knowledge encryption. We document our actual security model openly so you can make informed trust decisions.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. FEATURES -->
+        <section id="features" class="section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-eyebrow">Core Capabilities</span>
+                    <h2>Everything You Need to Secure Daily Logins</h2>
+                    <p>Designed for students, developers, and everyday users who want strong credential hygiene without clutter.</p>
+                </div>
+
+                <div class="cards-grid">
+                    <article class="glass-card reveal">
+                        <div class="card-icon">🗄️</div>
+                        <h3>Password Management</h3>
+                        <p>Organize logins by category, tags, favorites, and expiry dates with fast search and instant copy controls.</p>
+                    </article>
+                    <article class="glass-card reveal">
+                        <div class="card-icon">🗒️</div>
+                        <h3>Encrypted Secure Notes</h3>
+                        <p>Store recovery codes, API reminders, and sensitive personal notes encrypted alongside your credentials.</p>
+                    </article>
+                    <article class="glass-card reveal">
+                        <div class="card-icon">⚡</div>
+                        <h3>Strong Password Generator</h3>
+                        <p>Generate high-entropy, cryptographically random passwords tailored for strict website character policies.</p>
+                    </article>
+                    <article class="glass-card reveal">
+                        <div class="card-icon">📊</div>
+                        <h3>Password Health Analysis</h3>
+                        <p>Visualize Strong, Moderate, and Weak vault entries on your dashboard health chart and spot reused credentials.</p>
+                    </article>
+                    <article class="glass-card reveal">
+                        <div class="card-icon">📧</div>
+                        <h3>Real-Time Security Alerts</h3>
+                        <p>Receive automated email notifications on logins and master password changes via our HTTPS email pipeline.</p>
+                    </article>
+                    <article class="glass-card reveal">
+                        <div class="card-icon">🛡️</div>
+                        <h3>Emergency Account Protection</h3>
+                        <p>One click from any security alert email immediately locks your account and terminates all active sessions.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- FREE TOOLS BANNER -->
+        <section id="tools" class="section" style="padding-top: 24px;">
+            <div class="container">
+                <div class="tools-banner reveal">
+                    <div>
+                        <span class="section-eyebrow">Free Public Security Tools</span>
+                        <h2 style="font-size: 1.65rem; margin-bottom: 6px;">Test Our Security Tools Without Signing Up</h2>
+                        <p style="color: var(--text-secondary);">Run password generation, strength checks, and breach lookups directly in your browser.</p>
+                    </div>
+                    <div class="tools-banner-actions">
+                        <a href="/password-generator" class="btn btn-primary">Password Generator</a>
+                        <a href="/password-checker" class="btn btn-secondary">Strength Checker</a>
+                        <a href="/data-breach-checker" class="btn btn-secondary">Breach Checker</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. HOW KVAULTX WORKS -->
+        <section id="how-it-works" class="section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-eyebrow">Simple Onboarding</span>
+                    <h2>How KVaultX Works</h2>
+                    <p>Go from weak, reused passwords to an organized, MFA-protected vault in under two minutes.</p>
+                </div>
+
+                <div class="steps-grid">
+                    <article class="step-card reveal">
+                        <div class="step-number">1</div>
+                        <h3>Create an Account</h3>
+                        <p style="color: var(--text-secondary); margin-top: 8px;">Register with a strong master password. Your password is salted and hashed with Bcrypt before storage.</p>
+                    </article>
+                    <article class="step-card reveal">
+                        <div class="step-number">2</div>
+                        <h3>Protect Your Vault</h3>
+                        <p style="color: var(--text-secondary); margin-top: 8px;">Enable TOTP Authenticator MFA or a hardware WebAuthn passkey, and turn on login security alerts.</p>
+                    </article>
+                    <article class="step-card reveal">
+                        <div class="step-number">3</div>
+                        <h3>Access Encrypted Credentials</h3>
+                        <p style="color: var(--text-secondary); margin-top: 8px;">Save, audit, and rotate your logins from one clean dashboard with auto-clearing clipboard support.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. FAQ -->
+        <section id="faq" class="section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-eyebrow">FAQ</span>
+                    <h2>Frequently Asked Questions</h2>
+                    <p>Clear answers about how KVaultX encrypts data, handles logins, and protects compromised accounts.</p>
+                </div>
+
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <button class="faq-trigger" type="button" aria-expanded="false">
+                            <span>How does KVaultX encrypt my stored passwords?</span>
+                            <span class="faq-icon">+</span>
+                        </button>
+                        <div class="faq-panel">
+                            <p>KVaultX encrypts stored passwords and notes using AES-256-CBC with a unique 16-byte random initialization vector (IV) per entry before saving them to MongoDB. Account master passwords are hashed separately with Bcrypt.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-trigger" type="button" aria-expanded="false">
+                            <span>What happens if someone logs into my account without permission?</span>
+                            <span class="faq-icon">+</span>
+                        </button>
+                        <div class="faq-panel">
+                            <p>Login alert emails include a 1-click "Report &amp; Block Account" link. Clicking it marks your account as blocked and deletes all active refresh sessions across every device immediately.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-trigger" type="button" aria-expanded="false">
+                            <span>Do I need an account to use the Password Generator or Strength Checker?</span>
+                            <span class="faq-icon">+</span>
+                        </button>
+                        <div class="faq-panel">
+                            <p>No. Our public cybersecurity tools and Interactive Demo are free to use without registration, and the Strength Checker runs 100% inside your browser without sending your input to our servers.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-trigger" type="button" aria-expanded="false">
+                            <span>Which Multi-Factor Authentication methods are supported?</span>
+                            <span class="faq-icon">+</span>
+                        </button>
+                        <div class="faq-panel">
+                            <p>KVaultX supports TOTP authenticator apps (such as Google Authenticator or Authy), Email OTP verification, and FIDO2/WebAuthn passkeys (Windows Hello, Touch ID, or security keys).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 6. FOOTER -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a href="/" class="brand-link">
+                        <img src="/assets/logo.png" alt="KVaultX Logo">
+                        <span class="brand-name">KVaultX</span>
+                    </a>
+                    <p class="footer-desc">
+                        An encrypted password vault and security incident management platform built for practical daily protection.
+                    </p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="#features">About &amp; Features</a></li>
+                        <li><a href="/demo">Interactive Demo</a></li>
+                        <li><a href="/password-generator">Password Generator</a></li>
+                        <li><a href="/password-checker">Strength Checker</a></li>
+                        <li><a href="/data-breach-checker">Breach Checker</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Security &amp; Legal</h4>
+                    <ul>
+                        <li><a href="#security">Security Information</a></li>
+                        <li><a href="/pages/privacy.html">Privacy Policy</a></li>
+                        <li><a href="/pages/terms.html">Terms and Conditions</a></li>
+                        <li><a href="/login.html">Account Sign In</a></li>
+                        <li><a href="/signup.html">Create Free Account</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="https://github.com/Khan-AFarooque/kvaultx" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+                        <li><a href="https://youtu.be/S3XRothPDoY" target="_blank" rel="noopener noreferrer">Video Walkthrough</a></li>
+                        <li><a href="/feedback">Share Feedback</a></li>
+                        <li><a href="mailto:security@kvaultx.app">Contact Security Team</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 KVaultX. All rights reserved.</span>
+                <span>AES-256-CBC Vault Encryption &amp; WebAuthn Passkey Support</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/landing.js"></script>
+    <script src="/js/analytics.js"></script>
+</body>
+</html>

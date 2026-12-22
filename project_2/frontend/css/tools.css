@@ -1,0 +1,249 @@
+/* =========================================================
+   KVaultX Public Security Tools Stylesheet
+   Extends landing.css theme for interactive tool pages
+   ========================================================= */
+
+.tool-hero {
+    padding: 52px 0 28px;
+    text-align: center;
+}
+
+.tool-hero h1 {
+    font-size: clamp(2rem, 3.8vw, 2.9rem);
+    margin: 12px 0 14px;
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.tool-hero p {
+    color: var(--text-secondary);
+    max-width: 660px;
+    margin: 0 auto;
+    font-size: 1.04rem;
+}
+
+.tool-shell {
+    max-width: 860px;
+    margin: 0 auto 64px;
+}
+
+.tool-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-accent);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+    backdrop-filter: blur(20px);
+    box-shadow: var(--shadow-glow);
+}
+
+.output-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(4, 9, 8, 0.85);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+}
+
+.password-display {
+    flex: 1;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #ffffff;
+    word-break: break-all;
+    letter-spacing: 0.03em;
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 100%;
+}
+
+.output-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.btn-icon {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition);
+}
+
+.btn-icon:hover {
+    background: rgba(0, 210, 255, 0.14);
+    border-color: var(--border-accent);
+}
+
+.strength-meter-wrap {
+    margin-bottom: 24px;
+}
+
+.strength-bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.strength-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.strength-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+}
+
+.controls-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.control-group {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+}
+
+.control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-weight: 600;
+    font-size: 0.94rem;
+}
+
+.control-value {
+    color: var(--accent-cyan);
+    font-family: ui-monospace, monospace;
+    font-size: 1rem;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-cyan);
+    cursor: pointer;
+}
+
+.toggle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.toggle-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.92rem;
+}
+
+.toggle-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent-emerald);
+    cursor: pointer;
+}
+
+.bulk-list {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bulk-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    background: rgba(4, 9, 8, 0.72);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+}
+
+.bulk-pwd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95rem;
+    word-break: break-all;
+    color: var(--text-primary);
+}
+
+.status-toast {
+    margin-top: 12px;
+    font-size: 0.88rem;
+    color: #6ee7b7;
+    min-height: 22px;
+}
+
+.status-error {
+    color: #fda4af;
+}
+
+.privacy-callout {
+    margin-top: 24px;
+    padding: 16px 18px;
+    border-radius: var(--radius-sm);
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.cta-card {
+    margin-top: 28px;
+    padding: 28px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.12), rgba(16, 185, 129, 0.1));
+    border: 1px solid var(--border-accent);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+@media (max-width: 720px) {
+    .tool-card {
+        padding: 20px;
+    }
+    .output-box {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .controls-grid,
+    .toggle-grid {
+        grid-template-columns: 1fr;
+    }
+}

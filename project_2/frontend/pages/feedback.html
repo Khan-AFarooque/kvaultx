@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Feedback | KVaultX</title>
+    <meta name="description" content="Share optional feedback on KVaultX security, ease of use, and feature requests without submitting any passwords or personal credentials.">
+    <link rel="canonical" href="https://kvaultx.onrender.com/feedback">
+    <link rel="stylesheet" href="/css/landing.css">
+    <link rel="stylesheet" href="/css/tools.css">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+        <div class="container nav-inner">
+            <a href="/" class="brand-link" aria-label="KVaultX Home">
+                <img src="/assets/logo.png" alt="KVaultX Logo">
+                <span class="brand-name">KVaultX</span>
+            </a>
+
+            <nav aria-label="Primary Navigation">
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/password-generator">Password Generator</a></li>
+                    <li><a href="/password-checker">Strength Checker</a></li>
+                    <li><a href="/demo">Live Demo</a></li>
+                    <li><a href="/feedback" style="color: var(--accent-cyan);">Feedback</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="/login.html" class="btn btn-ghost">Log In</a>
+                <a href="/signup.html" class="btn btn-primary">Get Started Free</a>
+            </div>
+
+            <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+        </div>
+    </header>
+
+    <main id="main-content" class="container tool-shell" style="padding-top: 40px;">
+        <section class="tool-hero" style="padding-top: 0;">
+            <span class="section-eyebrow">Help Improve KVaultX</span>
+            <h1>Share Your Feedback</h1>
+            <p>Tell us how secure you feel using KVaultX, how easy it is to navigate, and what cybersecurity features you want next.</p>
+        </section>
+
+        <div class="tool-card">
+            <form id="feedbackForm" style="display: flex; flex-direction: column; gap: 18px;">
+                <div class="controls-grid" style="margin-bottom: 0;">
+                    <div class="control-group">
+                        <label for="securityFeeling" class="control-header">How secure do you feel storing credentials in KVaultX? (1–5)</label>
+                        <select id="securityFeeling" class="btn-icon" style="width: 100%; background: rgba(4,9,8,0.9);" required>
+                            <option value="5">5 — Very Secure</option>
+                            <option value="4">4 — Secure</option>
+                            <option value="3">3 — Neutral</option>
+                            <option value="2">2 — Somewhat Concerned</option>
+                            <option value="1">1 — Not Secure</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="satisfaction" class="control-header">Overall Satisfaction (1–5)</label>
+                        <select id="satisfaction" class="btn-icon" style="width: 100%; background: rgba(4,9,8,0.9);" required>
+                            <option value="5">5 — Very Satisfied</option>
+                            <option value="4">4 — Satisfied</option>
+                            <option value="3">3 — Neutral</option>
+                            <option value="2">2 — Dissatisfied</option>
+                            <option value="1">1 — Very Dissatisfied</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group" style="grid-column: 1 / -1;">
+                        <label for="easeOfUse" class="control-header">Ease of Use (1–5)</label>
+                        <select id="easeOfUse" class="btn-icon" style="width: 100%; background: rgba(4,9,8,0.9);" required>
+                            <option value="5">5 — Very Easy</option>
+                            <option value="4">4 — Easy</option>
+                            <option value="3">3 — Average</option>
+                            <option value="2">2 — Confusing</option>
+                            <option value="1">1 — Difficult</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="requestedFeatures" class="control-header">Features You Want (Optional)</label>
+                    <textarea id="requestedFeatures" rows="2" maxlength="500" placeholder="e.g. Browser extension autofill, CSV import..." style="width:100%; padding:10px; border-radius:8px; background:rgba(4,9,8,0.85); border:1px solid var(--border-subtle); color:var(--text-primary); font-family:inherit;"></textarea>
+                </div>
+
+                <div class="control-group">
+                    <label for="securityConcerns" class="control-header">Security Concerns (Optional)</label>
+                    <textarea id="securityConcerns" rows="2" maxlength="500" placeholder="Share any security questions or concerns..." style="width:100%; padding:10px; border-radius:8px; background:rgba(4,9,8,0.85); border:1px solid var(--border-subtle); color:var(--text-primary); font-family:inherit;"></textarea>
+                </div>
+
+                <div class="control-group">
+                    <label for="suggestions" class="control-header">General Suggestions for Improvement (Optional)</label>
+                    <textarea id="suggestions" rows="2" maxlength="500" placeholder="How can we make KVaultX better for you?" style="width:100%; padding:10px; border-radius:8px; background:rgba(4,9,8,0.85); border:1px solid var(--border-subtle); color:var(--text-primary); font-family:inherit;"></textarea>
+                </div>
+
+                <div class="privacy-callout" style="margin-top: 0;">
+                    <strong>Privacy Reminder:</strong> Please do <strong>not</strong> enter any real passwords, master passwords, recovery keys, or private account credentials in this form.
+                </div>
+
+                <button id="feedbackSubmitBtn" type="submit" class="btn btn-primary btn-lg">Submit Feedback</button>
+                <div id="feedbackStatus" class="status-toast" role="status" aria-live="polite"></div>
+            </form>
+        </div>
+    </main>
+
+    <script src="/js/landing.js"></script>
+    <script src="/js/feedback.js"></script>
+</body>
+</html>

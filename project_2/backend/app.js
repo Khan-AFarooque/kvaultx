@@ -2,15 +2,15 @@ const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const path = require("path");
+const { securityHeadersMiddleware, buildCorsOptions } = require("./middleware/securityHeaders");
 
 const app = express();
+app.set("trust proxy", 1);
 
-// Middleware
-app.use(cors({
-    origin: true,
-    credentials: true
-}));
-app.use(express.json());
+// Security Headers & Restricted CORS
+app.use(securityHeadersMiddleware);
+app.use(cors(buildCorsOptions()));
+app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
 // Database connection check middleware
@@ -27,9 +27,13 @@ app.use((req, res, next) => {
 // Routes
 const authRoutes = require("./routes/authRoutes");
 const passwordRoutes = require("./routes/passwordRoutes");
+const analyticsRoutes = require("./routes/analyticsRoutes");
+const feedbackRoutes = require("./routes/feedbackRoutes");
 
 app.use("/api/auth", authRoutes);
 app.use("/api/vault", passwordRoutes);
+app.use("/api/analytics", analyticsRoutes);
+app.use("/api/feedback", feedbackRoutes);
 
 // Static Web Assets Mapping
 // Serve front-end folder static assets
@@ -83,6 +87,24 @@ app.get(["/report-login.html", "/pages/report-login.html"], (req, res) => {
 app.get(["/forgot.html", "/pages/forgot.html"], (req, res) => {
     res.sendFile(path.join(__dirname, "../frontend/forgot.html"));
 });
+app.get(["/password-generator", "/pages/password-generator.html"], (req, res) => {
+    res.sendFile(path.join(__dirname, "../frontend/pages/password-generator.html"));
+});
+app.get(["/password-checker", "/pages/password-checker.html"], (req, res) => {
+    res.sendFile(path.join(__dirname, "../frontend/pages/password-checker.html"));
+});
+app.get(["/data-breach-checker", "/pages/data-breach-checker.html"], (req, res) => {
+    res.sendFile(path.join(__dirname, "../frontend/pages/data-breach-checker.html"));
+});
+app.get(["/demo", "/pages/demo.html"], (req, res) => {
+    res.sendFile(path.join(__dirname, "../frontend/pages/demo.html"));
+});
+app.get(["/feedback", "/pages/feedback.html"], (req, res) => {
+    res.sendFile(path.join(__dirname, "../frontend/pages/feedback.html"));
+});
+app.get(["/owner-analytics", "/pages/owner-analytics.html"], (req, res) => {
+    res.sendFile(path.join(__dirname, "../frontend/pages/owner-analytics.html"));
+});
 
 // Dedicated dashboard/pages script mapping
 app.get("/pages/script.js", (req, res) => {
@@ -101,9 +123,9 @@ app.get("/sitemap.xml", (req, res) => {
     res.sendFile(path.join(__dirname, "../frontend/sitemap.xml"));
 });
 
-// Serve direct main dashboard page on root URL
-app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "../frontend/pages/dashboard.html"));
+// Serve public landing page on root URL and keep dashboard on /dashboard.html
+app.get(["/", "/index.html", "/pages/index.html"], (req, res) => {
+    res.sendFile(path.join(__dirname, "../frontend/pages/index.html"));
 });
 
 module.exports = app;

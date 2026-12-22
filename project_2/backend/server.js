@@ -6,6 +6,9 @@ if (dns && dns.setDefaultResultOrder) {
     dns.setDefaultResultOrder("ipv4first");
 }
 
+const { validateRequiredSecrets } = require("./config/validateSecrets");
+validateRequiredSecrets();
+
 const connectDB = require("./config/db");
 const app = require("./app");
 

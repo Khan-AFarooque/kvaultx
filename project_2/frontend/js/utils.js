@@ -55,7 +55,7 @@ async function apiFetch(endpoint, options = {}) {
             localStorage.removeItem("refreshToken");
             localStorage.removeItem("user");
             
-            const isDashboard = window.location.pathname.endsWith("dashboard.html") || window.location.pathname === "/" || window.location.pathname === "";
+            const isDashboard = window.location.pathname.endsWith("dashboard.html");
             if (!isDashboard) {
                 window.location.href = "login.html";
             }

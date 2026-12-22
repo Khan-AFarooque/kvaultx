@@ -374,7 +374,7 @@
             <a href="login.html" class="nav-link">Login</a>
             <a href="terms.html" class="nav-link active">Terms & Conditions</a>
             <a href="privacy.html" class="nav-link">Privacy Policy</a>
-            <span class="nav-badge">Zero-Knowledge Terms</span>
+            <span class="nav-badge">AES-256-CBC Vault Terms</span>
         </nav>
     </header>
 
@@ -399,7 +399,7 @@
                 <span>📍</span> Table of Contents
             </div>
             <ul class="toc-list">
-                <li class="toc-item"><a href="#section-1">1. Zero-Knowledge Terms</a></li>
+                <li class="toc-item"><a href="#section-1">1. Encryption &amp; Account Terms</a></li>
                 <li class="toc-item"><a href="#section-2">2. Account Creation & Email</a></li>
                 <li class="toc-item"><a href="#section-3">3. Acceptable Use Policy</a></li>
                 <li class="toc-item"><a href="#section-4">4. Data Ownership & Rights</a></li>
@@ -434,13 +434,13 @@
             <!-- Section 1 -->
             <section id="section-1" class="section-block">
                 <h2 class="section-heading">
-                    <span class="num">01</span> Zero-Knowledge Architecture & Master Password Responsibility
+                    <span class="num">01</span> Encryption Architecture &amp; Master Password Responsibility
                 </h2>
-                <p>KvaultX operates strictly under a <strong>Zero-Knowledge Encryption Model</strong>. By using KvaultX, you acknowledge and agree to the following technical parameters:</p>
+                <p>KvaultX encrypts stored vault entries at rest on the server using <strong>AES-256-CBC</strong> (this is not currently a zero-knowledge architecture). By using KvaultX, you acknowledge and agree to the following technical parameters:</p>
                 <ul>
                     <li><strong>Client-Side Encryption:</strong> Your master password and vault items are encrypted locally on your browser/device before reaching our network.</li>
                     <li><strong>Zero Password Access:</strong> KvaultX never receives, stores, or logs your plain-text master password or vault encryption keys.</li>
-                    <li><strong>User Responsibility:</strong> You are solely responsible for memorizing and securing your master password. Because KvaultX operates zero-knowledge servers, lost master passwords cannot be recovered by KvaultX support staff.</li>
+                    <li><strong>User Responsibility:</strong> You are solely responsible for memorizing and securing your master password and MFA credentials. Master passwords are stored as Bcrypt hashes and cannot be read in plaintext by KVaultX staff.</li>
                 </ul>
             </section>
 
@@ -533,7 +533,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-        © 2026 KvaultX Security Platform. All rights reserved. • Zero-Knowledge Password Vault • <a href="privacy.html" style="color: var(--accent-green); text-decoration: none;">Privacy Policy</a>
+        © 2026 KvaultX Security Platform. All rights reserved. • AES-256-CBC Encrypted Password Vault • <a href="privacy.html" style="color: var(--accent-green); text-decoration: none;">Privacy Policy</a>
     </footer>
 
 </body>

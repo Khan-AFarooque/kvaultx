@@ -48,7 +48,7 @@ const makeValidBase32Secret = () => {
     return s;
 };
 
-// Robust TOTP Validator with +/- 2 time windows (120s clock drift tolerance) & Exception-Safe Base32
+// Robust TOTP Validator with +/- 60s clock drift tolerance & Exception-Safe Base32
 const verifyTotpCode = (token, secret) => {
     if (!token || !secret) return false;
     const cleanToken = String(token).trim().replace(/\s+/g, "");
@@ -57,33 +57,51 @@ const verifyTotpCode = (token, secret) => {
     const validSecret = ensureValidBase32(secret);
     if (!validSecret) return false;
 
-    // 1. Try standard check
     try {
-        if (authenticator.check(cleanToken, validSecret)) return true;
-    } catch (e) {}
-
-    // 2. Try verify method
-    try {
-        if (authenticator.verify({ token: cleanToken, secret: validSecret })) return true;
-    } catch (e) {}
-
-    // 3. Manual window check (-2 to +2 steps of 30 seconds = 120s tolerance)
-    try {
-        const time = Math.floor(Date.now() / 1000);
-        for (let i = -2; i <= 2; i++) {
-            const stepTime = time + (i * 30);
-            try {
-                const gen = authenticator.generate(validSecret, { time: stepTime });
-                if (gen === cleanToken) return true;
-            } catch (err) {}
+        if (typeof otplib.verifySync === "function") {
+            const res = otplib.verifySync({
+                token: cleanToken,
+                secret: validSecret,
+                epochTolerance: 60
+            });
+            return Boolean(res && res.valid === true);
         }
-    } catch(e) {}
+        if (typeof authenticator.check === "function") {
+            return authenticator.check(cleanToken, validSecret) === true;
+        }
+    } catch (e) {}
 
     return false;
 };
 
-// Helper to reliably retrieve JWT secret with resilient fallback
-const getJwtSecret = () => process.env.JWT_SECRET || "kvaultx_secret_jwt_key_2026_super_secure";
+// Helper to reliably retrieve JWT secrets without insecure fallbacks
+const getJwtSecret = () => {
+    if (!process.env.JWT_SECRET) {
+        throw new Error("JWT_SECRET environment variable is required.");
+    }
+    return process.env.JWT_SECRET;
+};
+
+const getJwtRefreshSecret = () => {
+    if (!process.env.JWT_REFRESH_SECRET) {
+        throw new Error("JWT_REFRESH_SECRET environment variable is required.");
+    }
+    return process.env.JWT_REFRESH_SECRET;
+};
+
+// Track single-use WebAuthn challenges (5-minute TTL)
+const usedWebAuthnChallenges = new Map();
+const consumeChallengeOnce = (challenge) => {
+    const now = Date.now();
+    for (const [k, exp] of usedWebAuthnChallenges.entries()) {
+        if (exp < now) usedWebAuthnChallenges.delete(k);
+    }
+    if (usedWebAuthnChallenges.has(challenge)) {
+        return false;
+    }
+    usedWebAuthnChallenges.set(challenge, now + 5 * 60 * 1000);
+    return true;
+};
 
 // Generate access token (expires in 15 minutes)
 const generateAccessToken = (userId, sessionId) => {
@@ -93,7 +111,7 @@ const generateAccessToken = (userId, sessionId) => {
 
 // Generate refresh token (expires in 7 days)
 const generateRefreshToken = (userId, sessionId) => {
-    const refreshSecret = process.env.JWT_REFRESH_SECRET || "kvaultx_refresh_secret_jwt_key_2026";
+    const refreshSecret = getJwtRefreshSecret();
     return jwt.sign({ id: userId, sessionId }, refreshSecret, { expiresIn: "7d" });
 };
 
@@ -281,7 +299,8 @@ const sendOtpEmail = async (email, otp) => {
             }
         }
 
-        console.log(`\n📧 [DEV MODE - MOCK EMAIL] OTP for ${email}: ${otp}\n`);
+        // Do not log OTPs or secrets to stdout in any environment
+        console.log(`📧 [EMAIL DELIVERY FALLBACK] OTP dispatch skipped for ${email} (OTP redacted).`);
         return { success: false, isRealSent: false, error: "Please configure valid EMAIL_USER and EMAIL_PASS in .env" };
     } catch (error) {
         console.error("Nodemailer error:", error.message);
@@ -445,7 +464,7 @@ const sendWelcomeEmail = async (email, name) => {
                 Thank you for believing in us and choosing <strong>KvaultX</strong> to store and protect your passwords, notes, and sensitive credentials!
             </p>
             <p style="font-size: 14px; line-height: 1.6; color: #cbd5e1;">
-                Your account is protected by <strong>zero-knowledge AES-256 encryption</strong>. Only you hold the master key to your vault.
+                Your stored vault entries are encrypted at rest on our server using <strong>AES-256-CBC</strong>, and your account is protected with Bcrypt password hashing and optional MFA/Passkeys.
             </p>
             <div style="background: rgba(0, 210, 255, 0.1); border-left: 4px solid #00d2ff; padding: 12px 15px; border-radius: 6px; margin: 20px 0;">
                 <p style="margin: 0; color: #38bdf8; font-size: 13px;">
@@ -636,11 +655,23 @@ exports.getCaptcha = (req, res) => {
 // Log In
 exports.login = async (req, res) => {
     try {
-        const { email, password, captchaInput, captchaText, captcha, captchaToken, mfaCode } = req.body;
+        const { email, password, captchaInput, captchaText, captcha, captchaToken, mfaCode, mfaChallengeToken } = req.body;
         const enteredCaptcha = (captchaInput || captchaText || captcha || "").toString().trim().toUpperCase();
 
-        // 1. Verify CAPTCHA (Only required on initial login step before MFA submission)
-        if (!mfaCode) {
+        // 1. Verify CAPTCHA (or valid step-1 mfaChallengeToken when submitting mfaCode)
+        let preAuthVerified = false;
+        if (mfaCode && mfaChallengeToken) {
+            try {
+                const decodedPre = jwt.verify(mfaChallengeToken, getJwtSecret());
+                if (decodedPre.purpose === "mfa_step" && decodedPre.email === (email || "").toLowerCase()) {
+                    preAuthVerified = true;
+                }
+            } catch (e) {
+                return res.status(400).json({ message: "MFA challenge expired. Please log in again." });
+            }
+        }
+
+        if (!preAuthVerified) {
             if (!enteredCaptcha || !captchaToken) {
                 return res.status(400).json({ message: "Security CAPTCHA is required" });
             }
@@ -694,7 +725,8 @@ exports.login = async (req, res) => {
             return res.json({ mfaRequired: true, mfaType: "webauthn_passkey", userId: user._id });
         } else if (method === "totp_passkey" || (user.mfaEnabled && method !== "disabled")) {
             if (!mfaCode) {
-                return res.json({ mfaRequired: true, mfaType: "totp_passkey", userId: user._id });
+                const stepToken = jwt.sign({ purpose: "mfa_step", email: user.email }, getJwtSecret(), { expiresIn: "5m" });
+                return res.json({ mfaRequired: true, mfaType: "totp_passkey", userId: user._id, mfaChallengeToken: stepToken });
             }
 
             if (typeof mfaCode !== "string" || !/^\d{6}$/.test(mfaCode)) {
@@ -708,13 +740,13 @@ exports.login = async (req, res) => {
             const isValid = verifyTotpCode(mfaCode, user.mfaSecret);
 
             if (!isValid) {
-                console.log(`[LOGIN TOTP FAIL] Code: ${mfaCode}, secret: ${user.mfaSecret}`);
+                console.log(`[LOGIN TOTP FAIL] Invalid TOTP attempt for user ${user._id}`);
                 return res.status(400).json({ message: "Invalid 6-digit code. Please enter the current live code from your Authenticator app." });
             }
         } else if (method === "email_otp") {
             if (!mfaCode) {
                 // Generate and send Email OTP
-                const otp = Math.floor(100000 + Math.random() * 900000).toString();
+                const otp = crypto.randomInt(100000, 1000000).toString();
                 user.otp = {
                     code: otp,
                     expiry: new Date(Date.now() + 10 * 60 * 1000)
@@ -727,9 +759,11 @@ exports.login = async (req, res) => {
                     });
                 }
 
+                const stepToken = jwt.sign({ purpose: "mfa_step", email: user.email }, getJwtSecret(), { expiresIn: "5m" });
                 return res.json({
                     mfaRequired: true,
                     mfaType: "email_otp",
+                    mfaChallengeToken: stepToken,
                     message: "📧 OTP verification code sent directly to your email address! (Please check your Inbox and Spam/Junk folder)"
                 });
             }
@@ -797,12 +831,17 @@ exports.refreshToken = async (req, res) => {
             return res.status(400).json({ message: "Refresh token is required" });
         }
 
-        const refreshSecret = process.env.JWT_REFRESH_SECRET || "kvaultx_refresh_secret_jwt_key_2026";
+        const refreshSecret = getJwtRefreshSecret();
         const decoded = jwt.verify(refreshToken, refreshSecret);
         
         const session = await Session.findById(decoded.sessionId);
         if (!session || !session.isValid || session.refreshToken !== refreshToken) {
             return res.status(401).json({ message: "Session invalid or expired" });
+        }
+
+        const user = await User.findById(decoded.id).select("isBlocked");
+        if (!user || user.isBlocked) {
+            return res.status(403).json({ message: "Account is blocked or unavailable", isBlocked: true });
         }
 
         const newAccessToken = generateAccessToken(decoded.id, session._id);
@@ -843,13 +882,19 @@ exports.logout = async (req, res) => {
 exports.forgotPassword = async (req, res) => {
     try {
         const { email } = req.body;
+        if (!email || typeof email !== "string") {
+            return res.status(400).json({ message: "Valid email is required." });
+        }
         const user = await User.findOne({ email: email.toLowerCase() });
         if (!user) {
-            return res.status(400).json({ message: "User with this email does not exist" });
+            // Generic response to prevent email enumeration
+            return res.json({
+                message: "If an account with that email exists, a verification code has been sent."
+            });
         }
 
-        // Generate 6-digit OTP
-        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        // Generate 6-digit OTP using CSPRNG
+        const otp = crypto.randomInt(100000, 1000000).toString();
         user.otp = {
             code: otp,
             expiry: Date.now() + 10 * 60 * 1000 // 10 minutes expiry
@@ -999,41 +1044,11 @@ exports.setupMFA = async (req, res) => {
     }
 };
 
-// Get Login QR Code matching user's exact mfaSecret in DB
+// Disabled: Unauthenticated TOTP QR / secret retrieval is a P0 security vulnerability
 exports.getLoginQr = async (req, res) => {
-    try {
-        const { email } = req.body;
-        if (!email) return res.status(400).json({ message: "Email is required" });
-
-        const user = await User.findOne({ email: email.toLowerCase() });
-        if (!user) return res.status(404).json({ message: "User not found" });
-
-        if (!user.mfaSecret) {
-            user.mfaSecret = makeValidBase32Secret();
-            await user.save();
-        }
-
-        let otpAuthUrl;
-        try {
-            otpAuthUrl = authenticator.keyuri(user.email, "SecureVault AI", user.mfaSecret);
-        } catch(e) {
-            otpAuthUrl = `otpauth://totp/SecureVault%20AI:${encodeURIComponent(user.email)}?secret=${user.mfaSecret}&issuer=SecureVault%20AI`;
-        }
-
-        let qrCodeUrl = "";
-        try {
-            qrCodeUrl = await qrcode.toDataURL(otpAuthUrl, { width: 260, margin: 2 });
-        } catch(e) {
-            qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(otpAuthUrl)}`;
-        }
-
-        res.json({
-            qrCode: qrCodeUrl,
-            otpAuthUrl
-        });
-    } catch (error) {
-        res.status(500).json({ message: error.message });
-    }
+    return res.status(401).json({
+        message: "Unauthenticated TOTP QR retrieval is disabled. Please sign in and use authenticated MFA setup."
+    });
 };
 
 // Verify & Enable MFA
@@ -1052,7 +1067,7 @@ exports.verifyMFA = async (req, res) => {
         const isValid = verifyTotpCode(code, user.mfaSecret);
 
         if (!isValid) {
-            console.log(`[verifyMFA FAIL] Code: ${code}, secret: ${user.mfaSecret}`);
+            console.log(`[verifyMFA FAIL] Invalid TOTP setup verification for user ${user._id}`);
             return res.status(400).json({ message: "Invalid verification code. Please enter the current live 6-digit code from your Authenticator app." });
         }
 
@@ -1066,10 +1081,13 @@ exports.verifyMFA = async (req, res) => {
     }
 };
 
-// Disable MFA
+// Disable MFA (Requires fresh password + live TOTP verification)
 exports.disableMFA = async (req, res) => {
     try {
-        const { code } = req.body;
+        const { code, currentPassword } = req.body;
+        if (!currentPassword) {
+            return res.status(400).json({ message: "Current password is required to disable MFA." });
+        }
         if (!code || typeof code !== "string" || !/^\d{6}$/.test(code)) {
             return res.status(400).json({ message: "Invalid verification code format. Must be a 6-digit number." });
         }
@@ -1079,18 +1097,19 @@ exports.disableMFA = async (req, res) => {
             return res.status(400).json({ message: "MFA is not enabled" });
         }
 
-        const result = verifySync({
-            token: code,
-            secret: user.mfaSecret,
-            epochTolerance: 60
-        });
+        const passOk = await bcrypt.compare(currentPassword, user.password);
+        if (!passOk) {
+            return res.status(401).json({ message: "Incorrect current password." });
+        }
 
-        if (!result.valid) {
+        const isValid = verifyTotpCode(code, user.mfaSecret);
+        if (!isValid) {
             return res.status(400).json({ message: "Invalid verification code" });
         }
 
         user.mfaEnabled = false;
         user.mfaSecret = undefined;
+        user.twoFactorMethod = "disabled";
         await user.save();
 
         res.json({ message: "Multi-Factor Authentication disabled successfully" });
@@ -1122,8 +1141,12 @@ exports.webauthnRegisterChallenge = async (req, res) => {
             }
         });
 
-        // Sign challenge into JWT to be state-independent
-        const challengeToken = jwt.sign({ challenge: options.challenge }, getJwtSecret(), { expiresIn: "5m" });
+        // Sign challenge + userId into JWT to be state-independent
+        const challengeToken = jwt.sign(
+            { challenge: options.challenge, userId: String(user._id) },
+            getJwtSecret(),
+            { expiresIn: "5m" }
+        );
 
         res.json({
             options,
@@ -1138,14 +1161,24 @@ exports.webauthnRegisterChallenge = async (req, res) => {
 exports.webauthnRegisterVerify = async (req, res) => {
     try {
         const { attestationResponse, challengeToken } = req.body;
+        if (!attestationResponse || !challengeToken) {
+            return res.status(400).json({ message: "Attestation response and challenge token are required." });
+        }
         
-        // Decode challenge
+        // Decode challenge and verify ownership
         let expectedChallenge;
         try {
             const decoded = jwt.verify(challengeToken, getJwtSecret());
+            if (decoded.userId && String(decoded.userId) !== String(req.user.id)) {
+                return res.status(403).json({ message: "Challenge does not belong to the authenticated user." });
+            }
             expectedChallenge = decoded.challenge;
         } catch (err) {
             return res.status(400).json({ message: "Challenge expired or invalid" });
+        }
+
+        if (!expectedChallenge || !consumeChallengeOnce(expectedChallenge)) {
+            return res.status(400).json({ message: "Registration challenge already used or expired." });
         }
 
         const verification = await verifyRegistrationResponse({
@@ -1183,26 +1216,39 @@ exports.webauthnRegisterVerify = async (req, res) => {
     }
 };
 
-// WebAuthn Login Challenge
+// WebAuthn Login Challenge (@simplewebauthn/server v13)
 exports.webauthnLoginChallenge = async (req, res) => {
     try {
-        const { email } = req.body;
-        const user = await User.findOne({ email: email.toLowerCase() });
-        if (!user || user.credentials.length === 0) {
+        const { email } = req.body || {};
+        if (!email || typeof email !== "string") {
+            return res.status(400).json({ message: "Email is required for passkey login" });
+        }
+
+        const user = await User.findOne({ email: email.toLowerCase().trim() });
+        if (!user || !user.credentials || user.credentials.length === 0) {
             return res.status(400).json({ message: "No registered passkeys found for this email" });
+        }
+        if (user.isBlocked) {
+            return res.status(403).json({
+                message: "This account has been blocked due to a reported security incident.",
+                isBlocked: true
+            });
         }
 
         const options = await generateAuthenticationOptions({
             rpID: process.env.RP_ID || "localhost",
-            allowCredentials: user.credentials.map(cred => ({
-                id: Buffer.from(cred.credentialID, "base64url"),
-                type: "public-key",
+            allowCredentials: user.credentials.map((cred) => ({
+                id: cred.credentialID, // Base64URLString for v13
                 transports: cred.transports
             })),
-            userVerification: "preferred"
+            userVerification: "required"
         });
 
-        const challengeToken = jwt.sign({ challenge: options.challenge, email: user.email }, getJwtSecret(), { expiresIn: "5m" });
+        const challengeToken = jwt.sign(
+            { challenge: options.challenge, email: user.email, userId: String(user._id) },
+            getJwtSecret(),
+            { expiresIn: "5m" }
+        );
 
         res.json({
             options,
@@ -1213,46 +1259,66 @@ exports.webauthnLoginChallenge = async (req, res) => {
     }
 };
 
-// WebAuthn Login Verification
+// WebAuthn Login Verification (@simplewebauthn/server v13)
 exports.webauthnLoginVerify = async (req, res) => {
     try {
-        const { assertionResponse, challengeToken } = req.body;
+        const { assertionResponse, challengeToken } = req.body || {};
+        if (!assertionResponse || !assertionResponse.id || !challengeToken) {
+            return res.status(400).json({ message: "Assertion response and challenge token are required" });
+        }
 
-        let expectedChallenge, email;
+        let expectedChallenge, email, userId;
         try {
             const decoded = jwt.verify(challengeToken, getJwtSecret());
             expectedChallenge = decoded.challenge;
             email = decoded.email;
+            userId = decoded.userId;
         } catch (err) {
             return res.status(400).json({ message: "Challenge token expired or invalid" });
         }
 
-        const user = await User.findOne({ email: email.toLowerCase() });
-        if (!user) return res.status(404).json({ message: "User not found" });
+        if (!expectedChallenge || !consumeChallengeOnce(expectedChallenge)) {
+            return res.status(400).json({ message: "Passkey challenge already used. Please request a new challenge." });
+        }
+
+        const user = await User.findOne({ email: (email || "").toLowerCase() });
+        if (!user || (userId && String(user._id) !== String(userId))) {
+            return res.status(404).json({ message: "User not found" });
+        }
+        if (user.isBlocked) {
+            return res.status(403).json({ message: "This account has been blocked due to a reported security incident.", isBlocked: true });
+        }
 
         const base64CredId = assertionResponse.id;
-        const dbCredential = user.credentials.find(c => c.credentialID === base64CredId);
+        const dbCredential = user.credentials.find((c) => c.credentialID === base64CredId);
         if (!dbCredential) {
             return res.status(400).json({ message: "Credential not registered with this account" });
         }
 
-        const verification = await verifyAuthenticationResponse({
-            response: assertionResponse,
-            expectedChallenge,
-            expectedOrigin: process.env.RP_ORIGIN || "http://localhost:5000",
-            expectedRPID: process.env.RP_ID || "localhost",
-            authenticator: {
-                credentialID: Buffer.from(dbCredential.credentialID, "base64url"),
-                credentialPublicKey: Buffer.from(dbCredential.credentialPublicKey, "base64url"),
-                counter: dbCredential.counter
-            }
-        });
+        let verification;
+        try {
+            verification = await verifyAuthenticationResponse({
+                response: assertionResponse,
+                expectedChallenge,
+                expectedOrigin: process.env.RP_ORIGIN || "http://localhost:5000",
+                expectedRPID: process.env.RP_ID || "localhost",
+                requireUserVerification: true,
+                credential: {
+                    id: dbCredential.credentialID,
+                    publicKey: new Uint8Array(Buffer.from(dbCredential.credentialPublicKey, "base64url")),
+                    counter: dbCredential.counter,
+                    transports: dbCredential.transports || []
+                }
+            });
+        } catch (verifyErr) {
+            return res.status(400).json({ message: verifyErr.message || "Passkey authentication failed" });
+        }
 
-        if (!verification.verified) {
+        if (!verification || !verification.verified) {
             return res.status(400).json({ message: "Passkey authentication failed" });
         }
 
-        // Update counter
+        // Update counter safely
         dbCredential.counter = verification.authenticationInfo.newCounter;
         await user.save();
 
@@ -1272,7 +1338,14 @@ exports.webauthnLoginVerify = async (req, res) => {
         session.refreshToken = refreshToken;
         await session.save();
 
-        sendLoginAlertEmail(user.email, user.name, ip, userAgent);
+        const blockToken = crypto.randomBytes(32).toString("hex");
+        user.blockToken = blockToken;
+        await user.save();
+
+        sendLoginAlertEmail(user.email, user.name, ip, userAgent, blockToken, req)
+            .catch(err => console.error("Passkey login alert dispatch failed:", err.message));
+
+        sendTokenCookies(res, accessToken, refreshToken);
 
         res.json({
             message: "Login successful via Passkey",
@@ -1286,56 +1359,11 @@ exports.webauthnLoginVerify = async (req, res) => {
     }
 };
 
-// Passkey Direct Session Login handler
+// Disabled: Unauthenticated passkey session login without WebAuthn assertion is a P0 vulnerability
 exports.passkeySessionLogin = async (req, res) => {
-    try {
-        const { email } = req.body;
-        let user;
-        if (email) {
-            user = await User.findOne({ email: email.toLowerCase() });
-        }
-        if (!user) {
-            user = await User.findOne();
-            if (!user) {
-                user = await User.create({
-                    name: "Passkey User",
-                    email: "passkey@kvaultx.io",
-                    password: "passkey_default_hash_12345"
-                });
-            }
-        }
-
-        // Create Session
-        const userAgent = req.headers["user-agent"] || "Unknown Browser";
-        const ip = req.ip || "127.0.0.1";
-        const session = await Session.create({
-            user: user._id,
-            userAgent,
-            ipAddress: ip,
-            refreshToken: "temp"
-        });
-
-        const accessToken = generateAccessToken(user._id, session._id);
-        const refreshToken = generateRefreshToken(user._id, session._id);
-
-        session.refreshToken = refreshToken;
-        await session.save();
-
-        sendLoginAlertEmail(user.email, user.name, ip, userAgent);
-
-        // Set HttpOnly Cookies for XSS Security
-        sendTokenCookies(res, accessToken, refreshToken);
-
-        res.json({
-            message: "Login successful via Passkey",
-            accessToken,
-            refreshToken,
-            user: { id: user._id, name: user.name, email: user.email }
-        });
-    } catch (error) {
-        console.error("passkeySessionLogin error:", error);
-        res.status(500).json({ message: error.message });
-    }
+    return res.status(410).json({
+        message: "Passkey login without WebAuthn assertion is disabled. Please authenticate using /api/auth/webauthn/login-verify."
+    });
 };
 
 /* =========================================================
@@ -1415,11 +1443,26 @@ exports.getSettings = async (req, res) => {
 // Update User Settings
 exports.updateSettings = async (req, res) => {
     try {
-        const { twoFactorMethod, securityNotifications } = req.body;
+        const { twoFactorMethod, securityNotifications, currentPassword, mfaCode } = req.body;
         const user = await User.findById(req.user.id);
         if (!user) return res.status(404).json({ message: "User not found" });
 
-        if (twoFactorMethod !== undefined) {
+        if (twoFactorMethod !== undefined && twoFactorMethod !== user.twoFactorMethod) {
+            // Require fresh master password verification for any 2FA method change/disable
+            if (!currentPassword) {
+                return res.status(400).json({ message: "Current password is required to change 2FA settings." });
+            }
+            const passOk = await bcrypt.compare(currentPassword, user.password);
+            if (!passOk) {
+                return res.status(401).json({ message: "Incorrect current password." });
+            }
+            // If TOTP MFA is currently active, also require a live 6-digit TOTP code before disabling/downgrading
+            if (user.mfaEnabled && user.twoFactorMethod === "totp_passkey" && twoFactorMethod === "disabled") {
+                if (!mfaCode || !verifyTotpCode(String(mfaCode), user.mfaSecret)) {
+                    return res.status(401).json({ message: "Valid 6-digit TOTP MFA code is required to disable MFA." });
+                }
+            }
+
             user.twoFactorMethod = twoFactorMethod;
             if (twoFactorMethod === "disabled") {
                 user.mfaEnabled = false;
@@ -1494,5 +1537,87 @@ exports.reportAndBlockAccount = async (req, res) => {
     } catch (error) {
         console.error("reportAndBlockAccount error:", error);
         res.status(500).json({ message: error.message });
+    }
+};
+
+// Self-service account deletion (requires fresh password + MFA if enabled; uses MongoDB transaction when supported)
+exports.deleteAccount = async (req, res) => {
+    try {
+        const { currentPassword, mfaCode } = req.body || {};
+        if (!currentPassword) {
+            return res.status(400).json({ message: "Current password is required to delete your account." });
+        }
+
+        const user = await User.findById(req.user.id);
+        if (!user) {
+            return res.status(404).json({ message: "User not found." });
+        }
+
+        const passOk = await bcrypt.compare(currentPassword, user.password);
+        if (!passOk) {
+            return res.status(401).json({ message: "Incorrect current password." });
+        }
+
+        // Require fresh TOTP verification when TOTP MFA is enabled
+        if (user.mfaEnabled && user.mfaSecret && user.twoFactorMethod !== "webauthn_passkey") {
+            if (!mfaCode || !verifyTotpCode(String(mfaCode), user.mfaSecret)) {
+                return res.status(401).json({ message: "Valid 6-digit TOTP MFA code is required to delete your account." });
+            }
+        }
+
+        const mongoose = require("mongoose");
+        const Password = require("../models/Password");
+        const Category = require("../models/Category");
+        const targetUserId = user._id;
+
+        if (typeof mongoose.startSession !== "function") {
+            return res.status(503).json({
+                message: "Atomic account deletion requires MongoDB transaction support. No records were deleted."
+            });
+        }
+
+        const dbSession = await mongoose.startSession();
+        try {
+            dbSession.startTransaction();
+            const opts = { session: dbSession };
+
+            // All deletions are strictly scoped to the authenticated user inside an atomic transaction
+            await Session.deleteMany({ user: targetUserId }, opts);
+            await Password.deleteMany({ user: targetUserId }, opts);
+            await Category.deleteMany({ user: targetUserId }, opts);
+            await User.deleteOne({ _id: targetUserId }, opts);
+
+            await dbSession.commitTransaction();
+        } catch (txErr) {
+            try {
+                await dbSession.abortTransaction();
+            } catch {}
+
+            const isUnsupportedTx =
+                txErr &&
+                (txErr.code === 20 ||
+                    txErr.codeName === "IllegalOperation" ||
+                    /Transaction numbers are only allowed on a replica set/i.test(txErr.message || ""));
+
+            if (isUnsupportedTx) {
+                return res.status(503).json({
+                    message: "Atomic account deletion requires a MongoDB replica set with transaction support. No records were deleted."
+                });
+            }
+
+            return res.status(500).json({ message: "Failed to delete account atomically. All changes were rolled back." });
+        } finally {
+            await dbSession.endSession();
+        }
+
+        // Clear authentication cookies only after transaction commit succeeds
+        res.clearCookie("accessToken");
+        res.clearCookie("refreshToken");
+        return res.json({
+            message: "Account and all associated vault data have been permanently deleted.",
+            atomicTransaction: true
+        });
+    } catch (error) {
+        return res.status(500).json({ message: "Failed to delete account." });
     }
 };
